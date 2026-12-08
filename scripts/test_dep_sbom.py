@@ -27,7 +27,7 @@ import dep_sbom
 from dep_sbom import JsonObject, JsonValue, as_object, as_objects
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_PYPI_DIRECT = {"coverage", "mypy", "pytest", "ruff"}
+EXPECTED_PYPI_DIRECT = {"coverage", "ty", "pytest", "ruff"}
 # The committed inventory `make sbom` writes (Makefile SBOM). Read back here
 # so a drift between it and the lockfiles fails the push.
 SBOM_RELPATH = "sbom/7dtd-playtest.cdx.json"

@@ -54,13 +54,10 @@ PROP_DEV = "7dtd-playtest:dev"
 # without an entry here fails the build rather than shipping an unlabeled
 # component, which is the state that makes a consumer's license scan guess.
 PIP_LICENSES: dict[str, str] = {
-    "ast-serialize": "MIT",
     "colorama": "BSD-3-Clause",
     "coverage": "Apache-2.0",
     "iniconfig": "MIT",
-    "librt": "MIT",
-    "mypy": "MIT",
-    "mypy-extensions": "MIT",
+    "ty": "MIT OR Apache-2.0",
     "packaging": "Apache-2.0 OR BSD-2-Clause",
     "pathspec": "MPL-2.0",
     "pluggy": "MIT",

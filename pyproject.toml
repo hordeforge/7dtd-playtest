@@ -11,7 +11,7 @@ dependencies = []
 dev = [
     "pytest==9.1.1",
     "ruff==0.16.9",
-    "mypy==2.3.1",
+    "ty==1.3.0",
     "coverage==7.16.1",
 ]
 
@@ -90,57 +90,10 @@ fail_under = 82
 # shrink a module's count to zero, then drop it from its override list.
 # Remaining debt today: 31 missing type-arguments across the four generics
 # opt-outs, 17 explicit Any in dst/playtest_compare/suite_loader.
-[tool.mypy]
-python_version = "3.11"
-files = ["scripts"]
-strict = true
-disallow_any_generics = true
-disallow_any_explicit = true
-check_untyped_defs = true
-disallow_incomplete_defs = true
-disallow_untyped_defs = true
-disallow_untyped_calls = true
-disallow_untyped_decorators = true
-disallow_subclassing_any = true
-warn_return_any = true
-warn_unused_ignores = true
-warn_redundant_casts = true
-warn_unreachable = true
-strict_equality = true
-strict_equality_for_none = true
-disallow_any_unimported = true
-disallow_untyped_globals = true
-no_implicit_optional = true
-no_implicit_reexport = true
-extra_checks = true
-# Scream when an override above stops matching any file (rename, deletion):
-# a dead opt-out hides the fact that a module graduated back to strict.
-warn_unused_configs = true
-enable_error_code = [
-    "possibly-undefined",
-    "ignore-without-code",
-    "truthy-bool",
-    "unimported-reveal",
-    "deprecated",
-    "mutable-override",
-    "type-abstract",
-    # An `await` whose result is discarded compiles, runs, and silently does
-    # nothing, which in the lock's acquire/release path is a hold that is never
-    # taken or a release that never happens. Verified clean across scripts/.
-    "unused-awaitable",
-]
 
-# Ratchet opt-outs (see comment above [tool.mypy]). Every entry is a module
-# that still fails the named flag; remove entries, never add them.
-[[tool.mypy.overrides]]
-module = [
-    "playtest_compare",
-    "playtest_run",
-    "test_playtest_compare",
-    "suite_loader",
-]
-disallow_any_generics = false
+[tool.ty.environment]
+python-version = "3.11"
+extra-paths = ["scripts"]
 
-[[tool.mypy.overrides]]
-module = ["dst", "playtest_compare", "suite_loader"]
-disallow_any_explicit = false
+[tool.ty.src]
+include = ["scripts"]

@@ -240,7 +240,7 @@ that module, or the simulation stops covering it.
 ```bash
 make test                 # offline gates (lint + typecheck + suites), no game install needed
 make lint                 # ruff + shellcheck over scripts/, yamllint over .github/
-make typecheck            # mypy over scripts/ ([tool.mypy])
+make typecheck            # ty over scripts/ ([tool.ty.src])
 make test-one GATE=test_dst.py   # run one gate while iterating
 make check                # exactly what CI runs: test + dst DST_SEEDS=200
 make install              # build + install playtest mod
@@ -441,8 +441,8 @@ come first and are blocking:
 
 0. ruff over `scripts/`, shellcheck over the bash helpers and yamllint over
    the shipped workflow YAML (`.github/`, config in `.yamllint.yml`), all
-   three under `make lint` with `[tool.ruff]` in pyproject.toml, plus mypy
-   over `scripts/` (`make typecheck`, `[tool.mypy]`); ruff and mypy are
+   three under `make lint` with `[tool.ruff]` in pyproject.toml, plus ty
+   over `scripts/` (`make typecheck`, `[tool.ty.src]`); ruff and ty are
    pinned in the dev dependency-group so local and CI versions match
    uv.lock. A host with no `yamllint` runs `make lint SKIP_YAML=1`; CI never
    sets it. A ruff rule group lands in `select` only after a run proves the
@@ -607,3 +607,7 @@ the run order that both `make test` and `make coverage` expand):
 
 CI also runs a wider seed sweep with `make dst`. The mod build itself is not
 CI-able (game DLLs).
+
+## Python type checking
+
+Use `ty` for local Python type checking. Run `uvx ty check` on the relevant paths from the project root, or `uv run ty check` if the project already pins `ty`.

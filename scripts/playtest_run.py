@@ -24,7 +24,7 @@ import subprocess
 import sys
 import time
 import traceback
-from collections.abc import Callable, Collection, Iterable, Iterator, Mapping
+from collections.abc import Callable, Collection, Generator, Iterable, Iterator, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import IO, Protocol
@@ -120,7 +120,7 @@ _CLOCK: Clock = SystemClock()
 
 
 @contextlib.contextmanager
-def use_clock(clock: Clock) -> Iterator[None]:
+def use_clock(clock: Clock) -> Generator[None]:
     """Install `clock` for the duration of the block.
 
     Restoration is by finally, so a failing assertion inside the block cannot
@@ -4613,7 +4613,7 @@ def main(argv: list[str] | None = None) -> int:
             "peer_client_log": str(peer_client_log) if peer_client_log else None,
             "peer_client_suite": peer_client_suite or None,
             "server_log": str(server_log),
-            "unity_log": str(unity_log) if unity_log else None,
+            "unity_log": str(unity_log) if unity_log is not None else None,
             "timeout_sec": args.timeout,
             "wall_sec": round(wall_s, 1),
             "ran_epoch": run_epoch,

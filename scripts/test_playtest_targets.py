@@ -68,8 +68,7 @@ def test_managed_zdtd_is_not_a_sandbox_instance() -> None:
 
 
 def test_attach_never_starts_a_server() -> None:
-    for kwargs in ({"provision": "attach"}, {"no_server": True}):
-        plan = pt.resolve_target(**kwargs)
+    for plan in (pt.resolve_target(provision="attach"), pt.resolve_target(no_server=True)):
         assert plan.is_attach is True
         assert plan.start_server is False
         assert plan.is_sandbox is False
@@ -570,10 +569,10 @@ def test_unreadable_instance_env_is_named_not_ignored() -> None:
         inst_env.write_text("SERVER_PORT=27105\n", encoding="utf-8")
         real_read_text = Path.read_text
 
-        def refuse(self: Path, *a: object, **kw: object) -> str:
+        def refuse(self: Path, encoding: str | None = None, errors: str | None = None) -> str:
             if self == inst_env:
                 raise PermissionError(13, "Permission denied")
-            return real_read_text(self, *a, **kw)  # type: ignore[arg-type]
+            return real_read_text(self, encoding=encoding, errors=errors)
 
         with mock.patch.object(Path, "read_text", refuse):
             try:

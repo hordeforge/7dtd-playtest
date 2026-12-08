@@ -52,7 +52,7 @@ jobs:
           version: ${{ env.UV_VERSION }}
       # setup-uv caches uv's wheel/install store automatically on GitHub-hosted
       # runners (enable-cache defaults to auto), keyed off the uv.lock file.
-      # `make test` = ruff lint + mypy typecheck (both pinned in the dev
+      # `make test` = ruff lint + ty typecheck (both pinned in the dev
       # dependency-group, configured in pyproject.toml) plus the offline
       # suites: catalog<->SCENARIOS surface (live rows + counts total), mod
       # version/changelog sync, the scenario-provider env surface, the

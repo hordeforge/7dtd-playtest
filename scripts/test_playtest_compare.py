@@ -178,10 +178,10 @@ def test_unreadable_input_refuses_diff_instead_of_scoring_every_case_missing(
     stock.write_text(STOCK_LOG, encoding="utf-8")
     real_read_text = Path.read_text
 
-    def refuse(self: Path, *a: object, **kw: object) -> str:
+    def refuse(self: Path, encoding: str | None = None, errors: str | None = None) -> str:
         if self == stock:
             raise PermissionError(13, "Permission denied")
-        return real_read_text(self, *a, **kw)  # type: ignore[arg-type]
+        return real_read_text(self, encoding=encoding, errors=errors)
 
     with (
         mock.patch.object(Path, "read_text", refuse),

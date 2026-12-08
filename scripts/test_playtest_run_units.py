@@ -1546,10 +1546,11 @@ def _run_main_with_backend_env(
                 rc = int(ex.code or 0)
     finally:
         for n in host_env:
-            if saved[n] is None:
+            value = saved[n]
+            if value is None:
                 os.environ.pop(n, None)
             else:
-                os.environ[n] = saved[n]  # type: ignore[assignment]
+                os.environ[n] = value
     return rc, out.getvalue(), errbuf.getvalue()
 
 
@@ -1902,7 +1903,7 @@ def test_telnet_mass_kill_collapses_round_trips() -> None:
             self.port = 0
             self.password = ""
             self.sock = RecordingSock(broken)
-            self._sock = self.sock  # type: ignore[assignment]
+            self._sock = self.sock  # ty: ignore[invalid-assignment]
             self.settles = 0
 
         def exec(self, cmd: str) -> str:
@@ -2056,7 +2057,7 @@ def test_telnet_broken_session_degrades_to_empty_reply() -> None:
             return None
 
     tn = playtest_run.TelnetAdmin("127.0.0.1", 1, "")
-    tn._sock = BrokenPipe()  # type: ignore[assignment]
+    tn._sock = BrokenPipe()  # ty: ignore[invalid-assignment]
     errbuf = io.StringIO()
     with contextlib.redirect_stderr(errbuf):
         ids = tn.list_player_ids()
@@ -2099,7 +2100,7 @@ def test_spawn_near_players_trusts_only_live_sessions() -> None:
             self._sock = None
 
         def open(self) -> None:
-            self._sock = _LiveSock()  # type: ignore[assignment]
+            self._sock = _LiveSock()  # ty: ignore[invalid-assignment]
 
         def exec(self, cmd: str) -> str:
             self.sent.append(cmd)
@@ -2524,9 +2525,9 @@ def test_telnet_recv_scrubs_control_chars() -> None:
             return None
 
     tn = playtest_run.TelnetAdmin("127.0.0.1", 1, "")
-    tn._sock = EscapedSocket(
+    tn._sock = EscapedSocket(  # ty: ignore[invalid-assignment]
         b"\x1b[2J\x00'p\x07layer' (id=171)\r\nTotal of 1 in the game\n"
-    )  # type: ignore[assignment]
+    )
     out = tn._recv(0.0)
     for bad in ("\x1b", "\x00", "\x07", "\r"):
         assert bad not in out, f"{bad!r} survived the telnet boundary: {out!r}"
@@ -2535,7 +2536,7 @@ def test_telnet_recv_scrubs_control_chars() -> None:
     # Verdict parsing still works on the scrubbed form (the escape debris
     # stays clear of the token so the id regexes see the same boundaries).
     scrubbed_cvar = EscapedSocket(b"\x1b[0m\nHoldingController = 3\r\n")
-    tn._sock = scrubbed_cvar  # type: ignore[assignment]
+    tn._sock = scrubbed_cvar  # ty: ignore[invalid-assignment]
     assert tn.get_cvar("HoldingController", 171) == 3.0
     assert scrubbed_cvar.sent == [b"cvar get HoldingController -p 171\n"]
     print("PASS telnet_recv_scrub replies scrubbed once at the socket boundary")
@@ -2719,7 +2720,7 @@ def test_acquire_exclusive_lock_undoes_published_claim_on_interrupt() -> None:
             raise SystemExit(128 + 15)
 
         orig = pl.acquire
-        pl.acquire = publish_then_die
+        pl.acquire = publish_then_die  # ty: ignore[invalid-assignment]
         raised = False
         try:
             try:

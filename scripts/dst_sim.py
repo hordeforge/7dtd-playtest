@@ -703,7 +703,7 @@ def run_simulation(seed: int, cfg: SimConfig | None = None) -> SimResult:
             known_sessions.add(sid)
             return sid
 
-        pl.new_session_id = tracking_new_session
+        pl.new_session_id = tracking_new_session  # ty: ignore[invalid-assignment]
         try:
             for i, a in enumerate(agents):
                 sim.spawn(a.name, a.run(), delay=i * 0.5)

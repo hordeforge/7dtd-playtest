@@ -13,7 +13,7 @@ import random
 import subprocess
 import sys
 import tempfile
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from pathlib import Path
 
 _SCRIPTS = Path(__file__).resolve().parent
@@ -567,7 +567,7 @@ def test_the_cli_prints_sanitized_model_text() -> None:
 
 
 @contextlib.contextmanager
-def _gateway_available(present: bool = True) -> Iterator[None]:
+def _gateway_available(present: bool = True) -> Generator[None]:
     """Context manager stubbing the gateway-on-PATH probe."""
     from unittest import mock
 

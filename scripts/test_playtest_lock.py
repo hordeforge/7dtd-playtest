@@ -1028,7 +1028,7 @@ def main() -> int:
             try:
                 if name != "playtest_run_wiring":
                     (tmp / name).mkdir(exist_ok=True)
-                fn()  # type: ignore[operator]
+                fn()  # ty: ignore[not-callable]
                 print(f"PASS {name}")
             except Exception as ex:
                 fails += 1
