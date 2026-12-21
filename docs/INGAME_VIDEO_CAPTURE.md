@@ -11,7 +11,11 @@ shipped. The structural tests in `scripts/test_scenario_provider_surface.py`
 pin the public surface and the log contract; `make test` covers the rest
 offline. Live runs on a b18 client and on a V3.4.0 b10 client on
 2026-11-05 captured real clips from a real client (see "Live run" below):
-the machine half of the acceptance is checked, the human-watch box is not. The cross-repo
+the machine half of the acceptance is checked, the human-watch box is not.
+The V3.5.0 b16 retarget on 2026-12-21 did not run the live capture: the
+Steam client is still V3.4.0 b10 and was not re-extracted, so the V3.5.0
+version authorizer rejects it; the offline suite is the verification for
+this pin. The cross-repo
 consumer of the capability, `7dtd-asset-pipeline`'s
 [docs/prds/0002-video-based-asset-review.md](https://github.com/hordeforge/7dtd-asset-pipeline/blob/main/docs/prds/0002-video-based-asset-review.md),
 is implemented and generates `StagedClip` cases for assets declared with a

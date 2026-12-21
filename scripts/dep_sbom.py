@@ -59,12 +59,10 @@ PIP_LICENSES: dict[str, str] = {
     "iniconfig": "MIT",
     "ty": "MIT OR Apache-2.0",
     "packaging": "Apache-2.0 OR BSD-2-Clause",
-    "pathspec": "MPL-2.0",
     "pluggy": "MIT",
     "pygments": "BSD-2-Clause",
     "pytest": "MIT",
     "ruff": "MIT",
-    "typing-extensions": "PSF-2.0",
 }
 
 NUGET_LICENSES: dict[str, str] = {

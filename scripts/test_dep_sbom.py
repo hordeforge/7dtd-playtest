@@ -43,6 +43,7 @@ ALLOWED_SPDX = {
     "BSD-2-Clause",
     "BSD-3-Clause",
     "MIT",
+    "MIT OR Apache-2.0",
     "MPL-2.0",
     "PSF-2.0",
 }

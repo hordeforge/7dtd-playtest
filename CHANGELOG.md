@@ -51,6 +51,25 @@ Release model (inferred practice, now pinned by `make test`):
 
 - `PLAYTEST_CLIENT_ARGS_JSON` forwards explicit client arguments after the Safehouse window contract. Virtual-display reference runs can pass `-nosound` without changing ordinary defaults. Invalid arrays fail before launch.
 
+## [0.17.0] - 2026-12-21
+
+### Changed
+
+- The client mod builds against 7 Days to Die V3.5.0 (b16); V3.4.0 (b10) is
+  the prior pin. The inventory surfaces the mod reads are unchanged in the
+  new assembly: `Bag.ItemGrid` still exposes the `ItemStackGrid`
+  (`Bag.get_ItemGrid` IL=3), `ItemStackGrid.CloneItems` (IL=29) and
+  `Inventory.SlotCount` (IL=3) still exist, `Equipment.GetSlotCount` (IL=4)
+  and `GetSlotItem` (IL=13) keep their signatures, and
+  `NetPackagePlayerInventory.Setup(EntityPlayerLocal, bool, bool, bool, bool)`
+  is byte-identical to b10 (IL=39), so the C# source needed only the build
+  pin and comment updates.
+- The V3.5.0 b16 live capture was skipped: the Steam client is still
+  V3.4.0 (b10) and was not re-extracted for this build, so the V3.5.0
+  version authorizer rejects it. The offline suite (`make check`) is the
+  verification for this pin, and `docs/INGAME_VIDEO_CAPTURE.md` records the
+  same gap. `make sbom` is regenerated for 0.17.0.
+
 ## [0.16.0] - 2026-11-05
 
 ### Changed
@@ -1653,7 +1672,8 @@ attack, real C2S; no tele-fakes):
 - Demo suite against stock dedicated: 83 pass / 0 fail on a fresh save;
   residual suites separately fail=0.
 
-[Unreleased]: https://github.com/hordeforge/7dtd-playtest/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/hordeforge/7dtd-playtest/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/hordeforge/7dtd-playtest/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/hordeforge/7dtd-playtest/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/hordeforge/7dtd-playtest/releases/tag/v0.15.0
 [0.14.0]: https://github.com/hordeforge/7dtd-playtest/releases/tag/v0.14.0
