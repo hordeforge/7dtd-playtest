@@ -43,15 +43,11 @@ Release model (inferred practice, now pinned by `make test`):
 
 ## [Unreleased]
 
-### Fixed
-
-- Fresh managed clients read their window arguments after Safehouse creates the instance. Previously a first run cached the 1280x720 fallback before creation and ignored the declared HD resolution.
+## [0.17.0] - 2026-12-21
 
 ### Added
 
 - `PLAYTEST_CLIENT_ARGS_JSON` forwards explicit client arguments after the Safehouse window contract. Virtual-display reference runs can pass `-nosound` without changing ordinary defaults. Invalid arrays fail before launch.
-
-## [0.17.0] - 2026-12-21
 
 ### Changed
 
@@ -69,6 +65,10 @@ Release model (inferred practice, now pinned by `make test`):
   version authorizer rejects it. The offline suite (`make check`) is the
   verification for this pin, and `docs/INGAME_VIDEO_CAPTURE.md` records the
   same gap. `make sbom` is regenerated for 0.17.0.
+
+### Fixed
+
+- Fresh managed clients read their window arguments after Safehouse creates the instance. Previously a first run cached the 1280x720 fallback before creation and ignored the declared HD resolution.
 
 ## [0.16.0] - 2026-11-05
 
