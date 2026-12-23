@@ -38,8 +38,8 @@ from version_surface import (  # noqa: E402
 
 _ROOT = Path(__file__).resolve().parents[1]
 GATE = Path(__file__).resolve().parent / "test_version_surface.py"
-UV_FLOOR = "0.12.13"
-PYPROJECT = '[tool.uv]\nrequired-version = ">=0.12.13,<0.13"\n'
+UV_FLOOR = "0.14.0"
+PYPROJECT = '[tool.uv]\nrequired-version = ">=0.14.0,<0.15"\n'
 # The synthetic tag fixture make_root writes: v0.8.0 annotated, v9.9.9 loose
 # and therefore lightweight, so v9.9.9 is the newest tag.
 LIGHTWEIGHT_TAG = "9.9.9"

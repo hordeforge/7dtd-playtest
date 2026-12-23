@@ -88,7 +88,7 @@ with two cases: `CaseDef.WalkEntity("zombieBoe")` (on-demand recorder) and a
 `Helpers.FrameStagedObject`, and rotates it through the hold. The host arm was:
 
 ```bash
-PATH="$PWD/.local/uv-0.12.13:$PATH" PLAYTEST_PROVISION=attach \
+PATH="$PWD/.local/uv-0.14.0:$PATH" PLAYTEST_PROVISION=attach \
 CLIENT_PLATFORM=local GAME=/home/maci/Desktop/hordeforge/7dtd-sandbox/base/game \
 ./scripts/capture_video.sh --suite turntable \
   --runner .scratch/run_attach.sh --out .scratch/capture-turntable

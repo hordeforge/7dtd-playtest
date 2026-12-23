@@ -26,7 +26,7 @@ env:
   # The uv that wrote the committed uv.lock, and the floor pyproject declares
   # in [tool.uv] required-version. test_version_surface.py fails when this and
   # required-version drift apart.
-  UV_VERSION: "0.12.13"
+  UV_VERSION: "0.14.0"
 
 jobs:
   verify-tag:

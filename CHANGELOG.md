@@ -43,6 +43,10 @@ Release model (inferred practice, now pinned by `make test`):
 
 ## [Unreleased]
 
+### Changed
+
+- The pinned uv is 0.14.0 (was 0.12.13).
+
 ## [0.17.0] - 2026-12-21
 
 ### Added

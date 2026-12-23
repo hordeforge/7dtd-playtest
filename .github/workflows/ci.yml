@@ -19,7 +19,7 @@ env:
   # in [tool.uv] required-version. One pin for both jobs instead of a literal
   # per setup-uv step; test_version_surface.py fails when this and
   # required-version drift apart, so a bump lands in both files at once.
-  UV_VERSION: "0.12.13"
+  UV_VERSION: "0.14.0"
 
 jobs:
   offline-tests:
