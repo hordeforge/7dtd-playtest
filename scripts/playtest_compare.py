@@ -162,16 +162,22 @@ def load_results(path: Path) -> dict:
         if isinstance(loaded, dict) and "results" in loaded:
             payload = loaded
     if payload is not None:
-        return {"results": _result_rows(payload["results"]),
-                "summary": _summary_counts(payload.get("summary")),
-                "wall": _wall_seconds(payload.get("wall_sec")),
-                "server": payload.get("server"),
-                "ran_epoch": payload.get("ran_epoch")}
+        return {
+            "results": _result_rows(payload["results"]),
+            "summary": _summary_counts(payload.get("summary")),
+            "wall": _wall_seconds(payload.get("wall_sec")),
+            "server": payload.get("server"),
+            "ran_epoch": payload.get("ran_epoch"),
+        }
     parsed = parse_client_log(text)
-    return {"results": _result_rows(parsed["results"]),
-            "summary": _summary_counts(parsed["summary"]),
-            "nre_like": parsed["nre_like"], "wall": None, "server": None,
-            "ran_epoch": None}
+    return {
+        "results": _result_rows(parsed["results"]),
+        "summary": _summary_counts(parsed["summary"]),
+        "nre_like": parsed["nre_like"],
+        "wall": None,
+        "server": None,
+        "ran_epoch": None,
+    }
 
 
 # Characters that cannot appear inside a markdown table cell or list item:
@@ -261,6 +267,7 @@ def freshness_minutes(text: str) -> int:
 def newest_report(d: Path) -> Path | None:
     if d.is_file():
         return d
+
     # Name as tie-break: equal mtimes must not let readdir order decide
     # which run's evidence gets diffed. A report removed between glob and
     # stat sorts as oldest instead of crashing the whole comparison.
@@ -279,40 +286,59 @@ def main() -> int:
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("--stock", type=Path, default=None,
-                    help="stock side input: report JSON or client log file")
-    ap.add_argument("--zdtd", type=Path, default=None,
-                    help="zdtd side input: report JSON or client log file")
-    ap.add_argument("--stock-dir", type=Path, default=None,
-                    help="diff the newest report-*.json under this stock dir")
-    ap.add_argument("--zdtd-dir", type=Path, default=None,
-                    help="diff the newest report-*.json under this zdtd dir")
-    ap.add_argument("--out", type=Path, default=Path("."),
-                    help="directory for playtest-compare.{md,json} (default .)")
-    ap.add_argument("--require-fresh-minutes", type=freshness_minutes, default=0,
-                    help="refuse to diff a side whose run is older than this "
-                         "many minutes (0 disables the check)")
+    ap.add_argument(
+        "--stock", type=Path, default=None, help="stock side input: report JSON or client log file"
+    )
+    ap.add_argument(
+        "--zdtd", type=Path, default=None, help="zdtd side input: report JSON or client log file"
+    )
+    ap.add_argument(
+        "--stock-dir",
+        type=Path,
+        default=None,
+        help="diff the newest report-*.json under this stock dir",
+    )
+    ap.add_argument(
+        "--zdtd-dir",
+        type=Path,
+        default=None,
+        help="diff the newest report-*.json under this zdtd dir",
+    )
+    ap.add_argument(
+        "--out",
+        type=Path,
+        default=Path("."),
+        help="directory for playtest-compare.{md,json} (default .)",
+    )
+    ap.add_argument(
+        "--require-fresh-minutes",
+        type=freshness_minutes,
+        default=0,
+        help="refuse to diff a side whose run is older than this "
+        "many minutes (0 disables the check)",
+    )
     args = ap.parse_args()
 
     stock_path, stock_flag = (
         (args.stock, "--stock")
         if args.stock is not None
         else (
-            (newest_report(args.stock_dir), "--stock-dir")
-            if args.stock_dir
-            else (None, "--stock")
+            (newest_report(args.stock_dir), "--stock-dir") if args.stock_dir else (None, "--stock")
         )
     )
     zdtd_path, zdtd_flag = (
-        (args.zdtd, "--zdtd") if args.zdtd is not None
+        (args.zdtd, "--zdtd")
+        if args.zdtd is not None
         else ((newest_report(args.zdtd_dir), "--zdtd-dir") if args.zdtd_dir else (None, "--zdtd"))
     )
     if stock_path is None or zdtd_path is None:
         missing = [s for s, p in (("stock", stock_path), ("zdtd", zdtd_path)) if p is None]
-        print(f"ERROR: no report found on the {', '.join(missing)} side; the side "
-              "either failed to start or its logs were wiped before the run. "
-              "Refusing to diff missing or stale evidence.",
-              file=sys.stderr)
+        print(
+            f"ERROR: no report found on the {', '.join(missing)} side; the side "
+            "either failed to start or its logs were wiped before the run. "
+            "Refusing to diff missing or stale evidence.",
+            file=sys.stderr,
+        )
         return 2
     # A path that does not name a readable file must fail like every other
     # unusable input (exit 2 with the offending flag named), never as a
@@ -326,8 +352,7 @@ def main() -> int:
         if not path.is_file()
     ]
     if unreadable:
-        print("ERROR: " + "; ".join(unreadable) + "; refusing to diff.",
-              file=sys.stderr)
+        print("ERROR: " + "; ".join(unreadable) + "; refusing to diff.", file=sys.stderr)
         return 2
 
     try:
@@ -349,17 +374,15 @@ def main() -> int:
             # A far-future ran_epoch (year 2099, 1e18) makes now-epoch negative,
             # so the old `now - epoch > limit` test treated it as fresh.
             age = None if epoch is None else now - epoch
-            if (
-                age is None
-                or not math.isfinite(age)
-                or abs(age) > limit
-            ):
+            if age is None or not math.isfinite(age) or abs(age) > limit:
                 age_s = "unknown" if age is None or not math.isfinite(age) else f"{int(age)}s"
                 stale.append(f"{side} ({path.name}, age {age_s})")
         if stale:
-            print(f"ERROR: comparison inputs are stale (--require-fresh-minutes "
-                  f"{args.require_fresh_minutes}): " + "; ".join(stale),
-                  file=sys.stderr)
+            print(
+                f"ERROR: comparison inputs are stale (--require-fresh-minutes "
+                f"{args.require_fresh_minutes}): " + "; ".join(stale),
+                file=sys.stderr,
+            )
             return 3
 
     def by_case(res: dict[str, Any]) -> dict[str, list[dict]]:
@@ -377,11 +400,13 @@ def main() -> int:
         s = scases.get(case, [{}])[-1]
         z = zcases.get(case, [{}])[-1]
         s_st, z_st = s.get("status", "MISSING"), z.get("status", "MISSING")
-        rows.append({
-            "case": case,
-            "stock": {"status": s_st, "detail": (s.get("detail") or "")[:120]},
-            "zdtd": {"status": z_st, "detail": (z.get("detail") or "")[:120]},
-        })
+        rows.append(
+            {
+                "case": case,
+                "stock": {"status": s_st, "detail": (s.get("detail") or "")[:120]},
+                "zdtd": {"status": z_st, "detail": (z.get("detail") or "")[:120]},
+            }
+        )
         if s_st != z_st:
             # Findings are display prose shared by the md and JSON payloads;
             # md_cell keeps a log-derived id or status from authoring markdown
@@ -389,24 +414,33 @@ def main() -> int:
             shown = md_cell(case)
             s_shown, z_shown = md_cell(s_st), md_cell(z_st)
             if "MISSING" in (s_st, z_st):
-                findings.append(f"{shown}: ran only on "
-                                f"{'stock' if z_st == 'MISSING' else 'zdtd'} "
-                                f"({s_shown} vs {z_shown})")
+                findings.append(
+                    f"{shown}: ran only on "
+                    f"{'stock' if z_st == 'MISSING' else 'zdtd'} "
+                    f"({s_shown} vs {z_shown})"
+                )
             else:
                 findings.append(f"{shown}: status differs ({s_shown} vs {z_shown})")
 
     ss, zs = stock["summary"], zdtd["summary"]
     wall = {"stock": stock.get("wall"), "zdtd": zdtd.get("wall")}
-    ran_at = {"stock": ran_epoch_of(stock_path, stock),
-              "zdtd": ran_epoch_of(zdtd_path, zdtd)}
+    ran_at = {"stock": ran_epoch_of(stock_path, stock), "zdtd": ran_epoch_of(zdtd_path, zdtd)}
     payload = {
         "compared": bool(stock["results"] and zdtd["results"]),
-        "stock": {"summary": ss, "nreLike": len(stock.get("nre_like", [])),
-                  "wall": wall["stock"], "server": stock.get("server"),
-                  "ranAtUtc": fmt_utc(ran_at["stock"])},
-        "zdtd": {"summary": zs, "nreLike": len(zdtd.get("nre_like", [])),
-                 "wall": wall["zdtd"], "server": zdtd.get("server"),
-                 "ranAtUtc": fmt_utc(ran_at["zdtd"])},
+        "stock": {
+            "summary": ss,
+            "nreLike": len(stock.get("nre_like", [])),
+            "wall": wall["stock"],
+            "server": stock.get("server"),
+            "ranAtUtc": fmt_utc(ran_at["stock"]),
+        },
+        "zdtd": {
+            "summary": zs,
+            "nreLike": len(zdtd.get("nre_like", [])),
+            "wall": wall["zdtd"],
+            "server": zdtd.get("server"),
+            "ranAtUtc": fmt_utc(ran_at["zdtd"]),
+        },
         "findings": findings,
         "cases": rows,
     }
@@ -425,8 +459,10 @@ def main() -> int:
 
         lines.append(f"| wall time (s) | {wf(wall['stock'])} | {wf(wall['zdtd'])} |")
     if stock.get("nre_like") or zdtd.get("nre_like"):
-        lines.append(f"| client NRE-like hits | {len(stock.get('nre_like', []))} | "
-                     f"{len(zdtd.get('nre_like', []))} |")
+        lines.append(
+            f"| client NRE-like hits | {len(stock.get('nre_like', []))} | "
+            f"{len(zdtd.get('nre_like', []))} |"
+        )
     lines.append("\n## Per-case\n")
     lines.append("| case | stock | zdtd |")
     lines.append("|---|---|---|")
@@ -441,9 +477,11 @@ def main() -> int:
             lines.append(f"- {f}")
     else:
         lines.append("- no per-case status differences")
-    lines.append("\n*Triage each finding: zdtd bug vs harness artifact vs known "
-                 "divergence. Known divergences are recorded in "
-                 "zdtd-server/docs/PROVENANCE.md (divergence register).*")
+    lines.append(
+        "\n*Triage each finding: zdtd bug vs harness artifact vs known "
+        "divergence. Known divergences are recorded in "
+        "zdtd-server/docs/PROVENANCE.md (divergence register).*"
+    )
 
     try:
         args.out.mkdir(parents=True, exist_ok=True)
@@ -452,16 +490,15 @@ def main() -> int:
         # gitignored report-*.json inputs are pruned. A plain write_text
         # truncates first: a kill mid-write leaves a half document that git
         # records as a valid baseline, with no other copy to compare against.
-        write_text_atomic(args.out / "playtest-compare.md",
-                          "\n".join(lines) + "\n")
-        write_text_atomic(args.out / "playtest-compare.json",
-                          json.dumps(payload, indent=1, sort_keys=True))
+        write_text_atomic(args.out / "playtest-compare.md", "\n".join(lines) + "\n")
+        write_text_atomic(
+            args.out / "playtest-compare.json", json.dumps(payload, indent=1, sort_keys=True)
+        )
     except OSError as ex:
         # An unwritable --out must not fall through to a traceback with
         # Python's default exit 1, which this CLI documents as "no playtest
         # result lines found". Name the destination and exit 4 instead.
-        print(f"ERROR: cannot write comparison outputs under {args.out}: {ex}",
-              file=sys.stderr)
+        print(f"ERROR: cannot write comparison outputs under {args.out}: {ex}", file=sys.stderr)
         return 4
     print("\n".join(lines))
     return 0

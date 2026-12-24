@@ -118,9 +118,7 @@ def normalize_provision(raw: str | None) -> str:
         return "managed"
     value = str(raw).strip().lower()
     if value not in PROVISIONS:
-        raise ValueError(
-            f"unknown provision {raw!r}; expected one of: {', '.join(PROVISIONS)}"
-        )
+        raise ValueError(f"unknown provision {raw!r}; expected one of: {', '.join(PROVISIONS)}")
     return value
 
 
@@ -129,9 +127,7 @@ def normalize_backend(raw: str | None) -> str:
         return "stock"
     value = str(raw).strip().lower()
     if value not in BACKENDS:
-        raise ValueError(
-            f"unknown backend {raw!r}; expected one of: {', '.join(BACKENDS)}"
-        )
+        raise ValueError(f"unknown backend {raw!r}; expected one of: {', '.join(BACKENDS)}")
     return value
 
 
@@ -152,13 +148,15 @@ def resolve_target(
     a server" must never get one started.
     """
     resolved_provision = normalize_provision(
-        provision if provision is not None and str(provision).strip()
+        provision
+        if provision is not None and str(provision).strip()
         else os.environ.get("PLAYTEST_PROVISION")
     )
     if no_server:
         resolved_provision = "attach"
     resolved_backend = normalize_backend(
-        backend if backend is not None and str(backend).strip()
+        backend
+        if backend is not None and str(backend).strip()
         else os.environ.get("PLAYTEST_BACKEND")
     )
     if readonly and resolved_provision != "attach":
@@ -170,9 +168,7 @@ def resolve_target(
     if resolved_provision == "attach":
         notes = ["attach to an already-running server; lifecycle stays with its owner"]
         if readonly:
-            notes.append(
-                "readonly: never wipe, stage, restart or rewrite config on this host"
-            )
+            notes.append("readonly: never wipe, stage, restart or rewrite config on this host")
         return TargetPlan(
             provision="attach",
             backend=resolved_backend,
@@ -242,9 +238,7 @@ def _optional_int(raw: str | None, key: str) -> int | None:
     try:
         number = int(value)
     except ValueError:
-        raise TargetError(
-            f"{key}={value!r} in the instance contract is not an integer"
-        ) from None
+        raise TargetError(f"{key}={value!r} in the instance contract is not an integer") from None
     if not MIN_PORT <= number <= MAX_PORT:
         raise TargetError(
             f"{key}={value!r} in the instance contract is outside the port "
@@ -265,9 +259,7 @@ def _optional_path(raw: str | None, key: str) -> Path | None:
     value = str(raw).strip()
     path = Path(value)
     if not path.is_absolute():
-        raise TargetError(
-            f"{key}={value!r} in the instance contract is not an absolute path"
-        )
+        raise TargetError(f"{key}={value!r} in the instance contract is not an absolute path")
     return path
 
 

@@ -248,6 +248,7 @@ lint: require-uv
 		exit 2; \
 	fi
 	@cd "$(ROOT)" && uv run --locked ruff check scripts
+	@cd "$(ROOT)" && uv run --locked ruff format --check scripts
 	@cd "$(ROOT)" && shellcheck scripts/*.sh
 	@if [ "$(SKIP_YAML)" != 1 ]; then cd "$(ROOT)" && yamllint -c .yamllint.yml .github/; fi
 

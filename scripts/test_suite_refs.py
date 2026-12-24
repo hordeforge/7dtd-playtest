@@ -165,8 +165,7 @@ def test_undeclared_suites_are_listed() -> None:
     )
     stale = sorted(UNDECLARED_SUITES & declared)
     assert not stale, (
-        f"suites now declared in suites/*.json but still listed as undeclared: "
-        f"{', '.join(stale)}"
+        f"suites now declared in suites/*.json but still listed as undeclared: {', '.join(stale)}"
     )
     print("PASS undeclared_suites_are_listed")
 

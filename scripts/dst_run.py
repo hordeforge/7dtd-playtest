@@ -62,8 +62,7 @@ def load_regression_seeds(path: Path = SEEDS_FILE) -> list[int]:
             # A typo here silently removes a regression from replay forever;
             # say so instead of skipping the line quietly.
             print(
-                f"[dst] warn: {path.name}: ignoring non-integer seed line: "
-                f"{raw.strip()!r}",
+                f"[dst] warn: {path.name}: ignoring non-integer seed line: {raw.strip()!r}",
                 file=sys.stderr,
             )
             continue
@@ -73,10 +72,14 @@ def load_regression_seeds(path: Path = SEEDS_FILE) -> list[int]:
 def record_seed(seed: int, note: str, path: Path = SEEDS_FILE) -> bool:
     if seed in load_regression_seeds(path):
         return False
-    header = "" if path.is_file() else (
-        "# Seeds that once failed the deterministic simulation.\n"
-        "# Replayed by `make dst` on every run. Never delete a line here\n"
-        "# without understanding why the scenario can no longer occur.\n"
+    header = (
+        ""
+        if path.is_file()
+        else (
+            "# Seeds that once failed the deterministic simulation.\n"
+            "# Replayed by `make dst` on every run. Never delete a line here\n"
+            "# without understanding why the scenario can no longer occur.\n"
+        )
     )
     try:
         with path.open("a", encoding="utf-8") as fh:
@@ -86,8 +89,7 @@ def record_seed(seed: int, note: str, path: Path = SEEDS_FILE) -> bool:
     except OSError as ex:
         # A failed append must not abort the run before the verdict and repro
         # command are printed; the operator records the seed by hand instead.
-        print(f"[dst] warn: could not record seed {seed} in {path}: {ex}",
-              file=sys.stderr)
+        print(f"[dst] warn: could not record seed {seed} in {path}: {ex}", file=sys.stderr)
         return False
     return True
 
@@ -131,9 +133,7 @@ def replay_flags(cfg: SimConfig) -> str:
             flags.append("--no-faults")
             if faults.clock_skew_sec > 0.0:
                 flags.append("--clock-skew")
-        elif faults.clock_skew_sec > 0.0 and faults == Faults(
-            clock_skew_sec=faults.clock_skew_sec
-        ):
+        elif faults.clock_skew_sec > 0.0 and faults == Faults(clock_skew_sec=faults.clock_skew_sec):
             # Only the skew knob moved off the default; --clock-skew rebuilds it.
             flags.append("--clock-skew")
         # Any other shape is not expressible on the CLI, so emit nothing
@@ -157,38 +157,60 @@ def build_parser() -> argparse.ArgumentParser:
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("--seed", type=int, default=None,
-                    help="run exactly this seed (default: random start seed)")
-    ap.add_argument("--iterations", type=int, default=50,
-                    help="how many consecutive seeds to run (default 50)")
-    ap.add_argument("--soak", type=float, default=0.0,
-                    help="keep running new seeds for this many wall seconds")
-    ap.add_argument("--agents", type=int, default=3,
-                    help="simulated lock contenders per run (default 3)")
-    ap.add_argument("--sim-seconds", type=float, default=3600.0,
-                    help="simulated seconds per run (virtual: costs no wall time)")
-    ap.add_argument("--stale-sec", type=float, default=120.0,
-                    help="simulated heartbeat age after which a lock is stale")
-    ap.add_argument("--heartbeat-sec", type=float, default=30.0,
-                    help="simulated heartbeat interval")
-    ap.add_argument("--max-steps", type=int, default=SimConfig.max_steps,
-                    help="scheduler resumes before the run is called a runaway "
-                         "(reported as a failure, never as a clean stop)")
-    ap.add_argument("--no-faults", action="store_true",
-                    help="disable fault injection (happy path only)")
-    ap.add_argument("--clock-skew", action="store_true",
-                    help="give agents skewed clocks")
-    ap.add_argument("--regressions", action="store_true",
-                    help="replay the captured regression seeds and stop")
-    ap.add_argument("--record", action="store_true",
-                    help="append a failing seed to the regression list")
-    ap.add_argument("--trace-dir", type=Path,
-                    default=Path(os.environ.get("DST_TRACE_DIR", str(DEFAULT_TRACE_DIR))),
-                    help="where failure traces are dumped (env DST_TRACE_DIR)")
-    ap.add_argument("--json", type=Path, default=None,
-                    help="write a machine-readable summary here")
-    ap.add_argument("--quiet", action="store_true",
-                    help="only print failures and the final verdict")
+    ap.add_argument(
+        "--seed", type=int, default=None, help="run exactly this seed (default: random start seed)"
+    )
+    ap.add_argument(
+        "--iterations", type=int, default=50, help="how many consecutive seeds to run (default 50)"
+    )
+    ap.add_argument(
+        "--soak", type=float, default=0.0, help="keep running new seeds for this many wall seconds"
+    )
+    ap.add_argument(
+        "--agents", type=int, default=3, help="simulated lock contenders per run (default 3)"
+    )
+    ap.add_argument(
+        "--sim-seconds",
+        type=float,
+        default=3600.0,
+        help="simulated seconds per run (virtual: costs no wall time)",
+    )
+    ap.add_argument(
+        "--stale-sec",
+        type=float,
+        default=120.0,
+        help="simulated heartbeat age after which a lock is stale",
+    )
+    ap.add_argument(
+        "--heartbeat-sec", type=float, default=30.0, help="simulated heartbeat interval"
+    )
+    ap.add_argument(
+        "--max-steps",
+        type=int,
+        default=SimConfig.max_steps,
+        help="scheduler resumes before the run is called a runaway "
+        "(reported as a failure, never as a clean stop)",
+    )
+    ap.add_argument(
+        "--no-faults", action="store_true", help="disable fault injection (happy path only)"
+    )
+    ap.add_argument("--clock-skew", action="store_true", help="give agents skewed clocks")
+    ap.add_argument(
+        "--regressions", action="store_true", help="replay the captured regression seeds and stop"
+    )
+    ap.add_argument(
+        "--record", action="store_true", help="append a failing seed to the regression list"
+    )
+    ap.add_argument(
+        "--trace-dir",
+        type=Path,
+        default=Path(os.environ.get("DST_TRACE_DIR", str(DEFAULT_TRACE_DIR))),
+        help="where failure traces are dumped (env DST_TRACE_DIR)",
+    )
+    ap.add_argument("--json", type=Path, default=None, help="write a machine-readable summary here")
+    ap.add_argument(
+        "--quiet", action="store_true", help="only print failures and the final verdict"
+    )
     return ap
 
 
@@ -211,9 +233,7 @@ def trace_dump_path(trace_dir: Path, seed: int) -> tuple[Path, Path | None]:
     return trace_dir / f"dst-trace-{seed}-{n}.jsonl", base
 
 
-def report_failure(
-    result: SimResult, cfg: SimConfig, trace_dir: Path, argv0: str
-) -> Path | None:
+def report_failure(result: SimResult, cfg: SimConfig, trace_dir: Path, argv0: str) -> Path | None:
     """Print the seed, the trace digest, the repro command, and the tail of
     the event history.
 
@@ -241,13 +261,15 @@ def report_failure(
     print(f"[dst] FAIL seed={result.seed}", file=sys.stderr)
     print(f"[dst] invariant: {result.violation}", file=sys.stderr)
     print(f"[dst] digest:    {result.digest}", file=sys.stderr)
-    print(f"[dst] replay:    {replay_command(result.seed, cfg, argv0)}",
-          file=sys.stderr)
+    print(f"[dst] replay:    {replay_command(result.seed, cfg, argv0)}", file=sys.stderr)
     if path is not None:
         print(f"[dst] trace:     {path} ({len(lines)} events)", file=sys.stderr)
         if baseline is not None:
-            print(f"[dst] baseline:  {baseline} (kept; diff the two to see where "
-                  "the replay diverged)", file=sys.stderr)
+            print(
+                f"[dst] baseline:  {baseline} (kept; diff the two to see where "
+                "the replay diverged)",
+                file=sys.stderr,
+            )
     else:
         print("[dst] trace:     <unavailable; see warning above>", file=sys.stderr)
     print("=" * 72, file=sys.stderr)
@@ -327,13 +349,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         try:
             args.json.parent.mkdir(parents=True, exist_ok=True)
-            args.json.write_text(json.dumps(summary, indent=2) + "\n",
-                                 encoding="utf-8")
+            args.json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         except OSError as ex:
             # The summary JSON is derived evidence; losing it must not lose
             # the PASS/FAIL verdict printed below.
-            print(f"[dst] warn: could not write {args.json}: {ex}",
-                  file=sys.stderr)
+            print(f"[dst] warn: could not write {args.json}: {ex}", file=sys.stderr)
     if failures:
         print(f"[dst] FAIL after {ran} seeds in {wall:.1f}s")
         return 1

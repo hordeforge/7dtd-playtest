@@ -46,9 +46,7 @@ def without_comments(src: str) -> str:
             out.append("  ")
             i += 2
             continue
-        if ch == "#" and (
-            src[i : i + 2] in ("#!", "# ") or i + 1 == n or src[i + 1] == "\n"
-        ):
+        if ch == "#" and (src[i : i + 2] in ("#!", "# ") or i + 1 == n or src[i + 1] == "\n"):
             while i < n and src[i] != "\n":
                 out.append(" ")
                 i += 1
@@ -74,7 +72,7 @@ def without_comments(src: str) -> str:
                 out.append(src[i])
                 i += 1
             continue
-        if ch in '"\'':
+        if ch in "\"'":
             out.append(ch)
             i += 1
             while i < n and src[i] != ch:

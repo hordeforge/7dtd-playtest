@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Structural tests: demo catalog ships live cases; residual infra cases are
 live too; the host fixture arm-list matches Catalog barrier emissions."""
+
 from __future__ import annotations
 
 import re
@@ -123,9 +124,7 @@ def persist_pad_from_catalog(src: str) -> tuple[int, int, int] | None:
 
 
 def persist_pad_from_orchestrator(src: str) -> tuple[int, int, int] | None:
-    m = re.search(
-        r"PERSIST_PAD_XYZ\s*=\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)", src
-    )
+    m = re.search(r"PERSIST_PAD_XYZ\s*=\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)", src)
     if not m:
         return None
     x, y, z = (int(g) for g in m.groups())
@@ -148,8 +147,7 @@ def main() -> int:
     orch = ORCH.read_text(encoding="utf-8")
 
     assert (
-        'AddUnique(list, "smoke", "core", "world", "ui", "combat",'
-        in cat
+        'AddUnique(list, "smoke", "core", "world", "ui", "combat",' in cat
         and '"economy", "quest", "vehicle", "power", "finale"' in cat
     ), "demo alias must expand to vehicle+power+finale"
 
@@ -163,12 +161,8 @@ def main() -> int:
 
     # Full catalog↔docs surface: every built-in Live id must appear as live in
     # SCENARIOS.md (not only the historical REQUIRED_LIVE allowlist).
-    undoc_live = sorted(
-        c for c in live if not re.search(rf"`{re.escape(c)}`\s*\|\s*live\b", doc)
-    )
-    assert not undoc_live, (
-        f"SCENARIOS.md missing live rows for Catalog Live cases: {undoc_live}"
-    )
+    undoc_live = sorted(c for c in live if not re.search(rf"`{re.escape(c)}`\s*\|\s*live\b", doc))
+    assert not undoc_live, f"SCENARIOS.md missing live rows for Catalog Live cases: {undoc_live}"
 
     # The Counts table total must equal the parsed Live set (drift guard).
     total_m = re.search(r"\*\*catalog total\*\*\s*\|\s*\*\*(\d+)\*\*", doc)
@@ -179,9 +173,7 @@ def main() -> int:
 
     # Built-in Defer set is empty today; any new Defer must be documented.
     undoc_defer = sorted(
-        c
-        for c in deferred
-        if not re.search(rf"`{re.escape(c)}`\s*\|\s*deferred\b", doc)
+        c for c in deferred if not re.search(rf"`{re.escape(c)}`\s*\|\s*deferred\b", doc)
     )
     assert not undoc_defer, (
         f"SCENARIOS.md missing deferred rows for Catalog Defer cases: {undoc_defer}"

@@ -229,8 +229,7 @@ class SimStorage(pl.LockStorage):
             # The scheduler never resumes another actor inside a critical
             # section, so this can only mean the model itself is broken.
             raise InvariantViolation(
-                f"reentrant critical section: held by {self.locked_by}, "
-                f"entered by {self.actor}"
+                f"reentrant critical section: held by {self.locked_by}, entered by {self.actor}"
             )
         self.locked_by = self.actor
         try:
@@ -309,9 +308,7 @@ class World:
 
     def start_runtime(self, agent: str) -> None:
         self.runtime_up.add(agent)
-        self.max_concurrent_runtime = max(
-            self.max_concurrent_runtime, len(self.runtime_up)
-        )
+        self.max_concurrent_runtime = max(self.max_concurrent_runtime, len(self.runtime_up))
         self.sim.record(agent, "runtime_up", count=len(self.runtime_up))
 
     def stop_runtime(self, agent: str) -> None:
@@ -387,9 +384,7 @@ class Agent:
                 )
             except pl.PlaytestLockError as ex:
                 self.world.note_refusal(ex.reason)
-                self.sim.record(
-                    self.name, "acquire_refused", reason=ex.reason, held_by=ex.held_by
-                )
+                self.sim.record(self.name, "acquire_refused", reason=ex.reason, held_by=ex.held_by)
                 yield self.rng.uniform(5.0, 60.0)
                 continue
             except SimCrash:
@@ -515,9 +510,7 @@ class Agent:
 # ---------------------------------------------------------------------------
 
 
-def install_invariants(
-    sim: Simulation, world: World, storage: SimStorage
-) -> set[str]:
+def install_invariants(sim: Simulation, world: World, storage: SimStorage) -> set[str]:
     """Install the properties checked after **every** scheduler step.
 
     Each one encodes a belief about the design, written down before the
@@ -683,9 +676,7 @@ def run_simulation(seed: int, cfg: SimConfig | None = None) -> SimResult:
         agents = []
         for i in range(cfg.agents):
             name = f"agent{i}"
-            if cfg.faults.max_clock_skew_sec > 0 and skew_rng.chance(
-                cfg.faults.clock_skew_sec
-            ):
+            if cfg.faults.max_clock_skew_sec > 0 and skew_rng.chance(cfg.faults.clock_skew_sec):
                 env.skew[name] = skew_rng.uniform(
                     -cfg.faults.max_clock_skew_sec, cfg.faults.max_clock_skew_sec
                 )
@@ -696,9 +687,7 @@ def run_simulation(seed: int, cfg: SimConfig | None = None) -> SimResult:
         # Sessions rotate after each crash/release; keep I4's set current.
         original_new_session = pl.new_session_id
 
-        def tracking_new_session(
-            prefix: str = "playtest", *, env: pl.LockEnv | None = None
-        ) -> str:
+        def tracking_new_session(prefix: str = "playtest", *, env: pl.LockEnv | None = None) -> str:
             sid = original_new_session(prefix, env=env)
             known_sessions.add(sid)
             return sid

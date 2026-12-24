@@ -6,6 +6,7 @@ against a corpse or an open spawn-selection window. This gate reads the
 shipped C#; it does not reimplement the helper. Failure-path checks mutate a
 private copy, never the worktree.
 """
+
 from __future__ import annotations
 
 import re
@@ -110,9 +111,7 @@ def main() -> int:
     assert "fly: false" in src or "fly:false" in src.replace(" ", "")
     assert runner_invokes_recovery(runner)
     assert runner_skips_respawn_setalive(runner)
-    recover_body = method_body(
-        runner, r"static\s+void\s+RecoverLivePlayer\s*\([^)]*\)"
-    )
+    recover_body = method_body(runner, r"static\s+void\s+RecoverLivePlayer\s*\([^)]*\)")
     assert "PlayerSurvivability.Ensure" not in recover_body
     assert "toggleGodMode" not in recover_body
     assert re.search(r"public\s+static\s+bool\s+Ensure\s*\(", src)
@@ -144,9 +143,7 @@ def main() -> int:
         "gate must fail when TryPressSpawn presses without checking the window"
     )
     broken_fly = src.replace("player.IsFlyMode.Value = fly", "player.IsFlyMode.Value = true")
-    assert not ensure_fly_from_flag(broken_fly), (
-        "gate must fail when Ensure forces fly on"
-    )
+    assert not ensure_fly_from_flag(broken_fly), "gate must fail when Ensure forces fly on"
     broken_runner = runner.replace(
         "PlayerSurvivability.TryPressSpawn(ctx);",
         "p.Respawn(RespawnType.Died); p.SetAlive();",

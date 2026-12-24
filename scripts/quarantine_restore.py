@@ -34,6 +34,7 @@ Exit codes:
      copy of the file can be found)
   2  bad usage, or the named quarantine root or entry does not exist
 """
+
 from __future__ import annotations
 
 import argparse
@@ -59,6 +60,7 @@ def default_quarantine_root() -> Path:
     import playtest_run
 
     return playtest_run.default_logdir() / playtest_run.QUARANTINE_DIRNAME
+
 
 _SRC = "src"
 _DEST = "dest"
@@ -156,9 +158,7 @@ def _read_manifest(entry: Path) -> tuple[list[tuple[Path, Path]], int]:
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError as ex:
-        raise ManifestUnreadableError(
-            f"cannot read quarantine manifest {path}: {ex}"
-        ) from ex
+        raise ManifestUnreadableError(f"cannot read quarantine manifest {path}: {ex}") from ex
     dropped = 0
     for line in text.splitlines():
         line = line.strip()
@@ -232,9 +232,7 @@ def _describe(pairs: list[tuple[Path, Path]], entry: Path, dropped: int) -> list
         state = "present" if dest.is_file() else "MISSING"
         lines.append(f"  {src}  <-  {dest}  [{state}]")
     if not pairs:
-        lines.append(
-            f"  (no {MANIFEST_NAME} under {entry}: this entry recorded no moves)"
-        )
+        lines.append(f"  (no {MANIFEST_NAME} under {entry}: this entry recorded no moves)")
     if dropped:
         lines.append(f"  ({dropped} unreadable manifest line(s) skipped)")
     return lines
@@ -400,13 +398,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2 if unreadable else 0
 
     if not args.entry:
-        print("ERROR: this action needs an entry name or timestamp prefix",
-              file=sys.stderr)
+        print("ERROR: this action needs an entry name or timestamp prefix", file=sys.stderr)
         return 2
     entry = resolve_entry(qroot, args.entry)
     if entry is None:
-        print(f"ERROR: no quarantine entry matches {args.entry!r} under {qroot}",
-              file=sys.stderr)
+        print(f"ERROR: no quarantine entry matches {args.entry!r} under {qroot}", file=sys.stderr)
         return 2
 
     try:

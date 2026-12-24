@@ -142,8 +142,11 @@ def test_simulator_catches_planted_regressions() -> None:
         env: pl.LockEnv | None = None,
     ) -> pl.LockState:
         return real_acquire(
-            session, path=path, live_probe=lambda: False,
-            max_age_sec=max_age_sec, env=env,
+            session,
+            path=path,
+            live_probe=lambda: False,
+            max_age_sec=max_age_sec,
+            env=env,
         )
 
     real_write = pl.write_lock
@@ -179,9 +182,7 @@ def test_simulator_catches_planted_regressions() -> None:
     ) -> pl.LockState:
         path = path or pl.default_lock_path()
         e = pl._env(env)
-        pl._with_flock(
-            path, lambda: pl.write_lock(path, running=False, session=None, env=e), env=e
-        )
+        pl._with_flock(path, lambda: pl.write_lock(path, running=False, session=None, env=e), env=e)
         return pl.read_lock(path, env=e)
 
     for name, attr, bug in (
@@ -222,9 +223,14 @@ def test_runner_summary_replays_byte_identically() -> None:
             out = Path(td) / f"summary{i}.json"
             proc = subprocess.run(
                 [
-                    sys.executable, str(SCRIPTS / "dst_run.py"),
-                    "--seed", "4242", "--json", str(out),
-                    "--trace-dir", str(Path(td) / "traces"),
+                    sys.executable,
+                    str(SCRIPTS / "dst_run.py"),
+                    "--seed",
+                    "4242",
+                    "--json",
+                    str(out),
+                    "--trace-dir",
+                    str(Path(td) / "traces"),
                     "--quiet",
                 ],
                 capture_output=True,
@@ -256,8 +262,15 @@ def test_failure_dump_keeps_the_previous_trace() -> None:
 
     def _result(digest: str) -> SimResult:
         return SimResult(
-            seed=4242, digest=digest, steps=1, refusals={}, torn=0, crashes=0,
-            io_errors=0, max_concurrent_runtime=1, violation="[t] broken",
+            seed=4242,
+            digest=digest,
+            steps=1,
+            refusals={},
+            torn=0,
+            crashes=0,
+            io_errors=0,
+            max_concurrent_runtime=1,
+            violation="[t] broken",
             trace_lines=[f'{{"digest":"{digest}"}}'],
         )
 
@@ -265,10 +278,8 @@ def test_failure_dump_keeps_the_previous_trace() -> None:
         trace_dir = Path(td) / "traces"
         errbuf = io.StringIO()
         with contextlib.redirect_stderr(errbuf):
-            first = dst_run.report_failure(_result("a" * 64), SimConfig(),
-                                           trace_dir, "dst_run.py")
-            second = dst_run.report_failure(_result("b" * 64), SimConfig(),
-                                            trace_dir, "dst_run.py")
+            first = dst_run.report_failure(_result("a" * 64), SimConfig(), trace_dir, "dst_run.py")
+            second = dst_run.report_failure(_result("b" * 64), SimConfig(), trace_dir, "dst_run.py")
         err = errbuf.getvalue()
         if first is None or second is None:
             raise AssertionError("no trace dump written")
@@ -282,8 +293,10 @@ def test_failure_dump_keeps_the_previous_trace() -> None:
             f'"digest":"{"b" * 64}"' in replay.read_text(encoding="utf-8"),
             "replay dump does not hold the replayed run",
         )
-        _assert(str(base) in err and "baseline:" in err,
-                "the kept baseline is not named for the operator")
+        _assert(
+            str(base) in err and "baseline:" in err,
+            "the kept baseline is not named for the operator",
+        )
     _assert("digest:    " + "b" * 64 in err, "FAIL block does not name the digest")
 
 
@@ -296,11 +309,12 @@ def test_runaway_cap_is_a_verdict_not_a_silent_stop() -> None:
     """
     capped = run_simulation(4242, SimConfig(max_steps=5))
     _assert(capped.violation is not None, "a capped run reported a clean pass")
-    _assert(capped.violation is not None and "runaway cap" in capped.violation,
-            f"cap failure does not name the cap: {capped.violation}")
+    _assert(
+        capped.violation is not None and "runaway cap" in capped.violation,
+        f"cap failure does not name the cap: {capped.violation}",
+    )
     _assert("max_steps" in capped.coverage, "the cap is not in the trace")
-    _assert(run_simulation(4242).violation is None,
-            "the default cap cut a normal run short")
+    _assert(run_simulation(4242).violation is None, "the default cap cut a normal run short")
 
 
 def test_regression_seeds_replay() -> None:
@@ -319,8 +333,7 @@ def test_replay_command_pins_the_config() -> None:
         [],
         ["--clock-skew"],
         ["--no-faults"],
-        ["--agents", "5", "--sim-seconds", "600",
-         "--stale-sec", "60", "--heartbeat-sec", "10"],
+        ["--agents", "5", "--sim-seconds", "600", "--stale-sec", "60", "--heartbeat-sec", "10"],
         ["--no-faults", "--agents", "7", "--sim-seconds", "120"],
         ["--max-steps", "50", "--sim-seconds", "60"],
     ):
@@ -388,15 +401,20 @@ def test_failure_reporting_survives_unwritable_trace_dir() -> None:
         blocked = Path(td) / "not-a-dir"
         blocked.write_text("occupies the path so mkdir fails\n", encoding="utf-8")
         result = SimResult(
-            seed=4242, digest="d", steps=1, refusals={}, torn=0, crashes=0,
-            io_errors=0, max_concurrent_runtime=1, violation="[t] broken",
+            seed=4242,
+            digest="d",
+            steps=1,
+            refusals={},
+            torn=0,
+            crashes=0,
+            io_errors=0,
+            max_concurrent_runtime=1,
+            violation="[t] broken",
             trace_lines=["e1", "e2"],
         )
         errbuf = io.StringIO()
         with contextlib.redirect_stderr(errbuf):
-            reported = dst_run.report_failure(
-                result, SimConfig(), blocked, "dst_run.py"
-            )
+            reported = dst_run.report_failure(result, SimConfig(), blocked, "dst_run.py")
         err = errbuf.getvalue()
     _assert(reported is None, f"expected no trace path, got {reported}")
     _assert("could not write trace dump" in err, "dump warning missing")
@@ -428,21 +446,19 @@ def main() -> int:
         ("clean_run_holds_invariants", test_clean_run_holds_every_invariant),
         ("faults_actually_fire", test_faults_actually_fire),
         ("happy_path_is_quiet", test_happy_path_is_quiet),
-        ("simulator_catches_planted_regressions",
-         test_simulator_catches_planted_regressions),
+        ("simulator_catches_planted_regressions", test_simulator_catches_planted_regressions),
         ("regression_seeds_replay", test_regression_seeds_replay),
         ("replay_command_pins_the_config", test_replay_command_pins_the_config),
-        ("runner_summary_replays_byte_identically",
-         test_runner_summary_replays_byte_identically),
-        ("failure_dump_keeps_the_previous_trace",
-         test_failure_dump_keeps_the_previous_trace),
+        ("runner_summary_replays_byte_identically", test_runner_summary_replays_byte_identically),
+        ("failure_dump_keeps_the_previous_trace", test_failure_dump_keeps_the_previous_trace),
         ("runaway_cap_is_a_verdict", test_runaway_cap_is_a_verdict_not_a_silent_stop),
         ("release_no_op_when_not_owner", test_lock_release_is_no_op_when_not_owner),
         ("heartbeat_flags_lost_claim", test_heartbeat_loop_flags_a_lost_claim),
-        ("failure_reporting_survives_unwritable_trace_dir",
-         test_failure_reporting_survives_unwritable_trace_dir),
-        ("record_seed_reports_unwritable_file",
-         test_record_seed_reports_unwritable_file),
+        (
+            "failure_reporting_survives_unwritable_trace_dir",
+            test_failure_reporting_survives_unwritable_trace_dir,
+        ),
+        ("record_seed_reports_unwritable_file", test_record_seed_reports_unwritable_file),
     ]
     failed = 0
     for name, fn in tests:

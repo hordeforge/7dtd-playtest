@@ -63,7 +63,7 @@ def shipped_version(mod_info: Path) -> str:
     text = mod_info.read_text(encoding="utf-8")
     match = VERSION_RE.search(text)
     if match is None:
-        raise PackageError(f"{mod_info} has no <Version value=\"...\"> to name the archive")
+        raise PackageError(f'{mod_info} has no <Version value="..."> to name the archive')
     return match.group(1)
 
 
@@ -108,9 +108,12 @@ def package(dist: Path, out: Path, epoch: int) -> Path:
     handle, tmp_name = tempfile.mkstemp(dir=target.parent, prefix=".mod-package-", suffix=".zip")
     tmp = Path(tmp_name)
     try:
-        with os.fdopen(handle, "wb") as raw_file, zipfile.ZipFile(
-            raw_file, "w", zipfile.ZIP_DEFLATED, compresslevel=COMPRESS_LEVEL
-        ) as archive:
+        with (
+            os.fdopen(handle, "wb") as raw_file,
+            zipfile.ZipFile(
+                raw_file, "w", zipfile.ZIP_DEFLATED, compresslevel=COMPRESS_LEVEL
+            ) as archive,
+        ):
             for source in sorted(sources, key=lambda path: path.name):
                 info = zipfile.ZipInfo(f"{MOD_NAME}/{source.name}", date_time=stamp)
                 info.compress_type = zipfile.ZIP_DEFLATED

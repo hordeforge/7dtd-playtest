@@ -143,7 +143,7 @@ def main() -> int:
         (prefixed.replace("frames=48", "frames="), "empty count"),
     ):
         proc = subprocess.run(
-            ["bash", "-c", f'set -u\n{parse_fragment()}\n{FRAME_COUNT_RE}'],
+            ["bash", "-c", f"set -u\n{parse_fragment()}\n{FRAME_COUNT_RE}"],
             env={"CLIP_LINE": line, "PATH": "/usr/bin:/bin"},
             capture_output=True,
             text=True,
@@ -151,7 +151,7 @@ def main() -> int:
         assert proc.returncode != 0, f"{why} must be rejected: {proc.stdout!r}"
 
     proc = subprocess.run(
-        ["bash", "-c", f'set -u\n{parse_fragment()}\n{FRAME_COUNT_RE}\necho ok'],
+        ["bash", "-c", f"set -u\n{parse_fragment()}\n{FRAME_COUNT_RE}\necho ok"],
         env={"CLIP_LINE": prefixed, "PATH": "/usr/bin:/bin"},
         capture_output=True,
         text=True,
@@ -293,9 +293,7 @@ def check_run_stop_timeout() -> None:
             )
             assert "RUN_STOP_TIMEOUT_SEC" in proc.stderr, proc.stderr
         else:
-            assert proc.returncode == 0, (
-                f"an unset grace must take the default: {proc.stderr!r}"
-            )
+            assert proc.returncode == 0, f"an unset grace must take the default: {proc.stderr!r}"
 
     for good, expected in (("unset", "30"), ("7", "7")):
         env = {"PATH": "/usr/bin:/bin"}
@@ -362,13 +360,19 @@ def log_gate_fragment() -> str:
 def read_log_since(fragment: str, log: Path, while_running: str = "") -> str:
     """Snapshot the baseline, run `while_running`, then read what the run wrote."""
     proc = subprocess.run(
-        ["bash", "-c", "\n".join((
-            "set -euo pipefail",
-            fragment,
-            while_running,
-            "read_log_since_start",
-            "printf '%s' \"$NEW_LOG\"",
-        ))],
+        [
+            "bash",
+            "-c",
+            "\n".join(
+                (
+                    "set -euo pipefail",
+                    fragment,
+                    while_running,
+                    "read_log_since_start",
+                    "printf '%s' \"$NEW_LOG\"",
+                )
+            ),
+        ],
         env={"CLIENT_LOG": str(log), "PATH": "/usr/bin:/bin"},
         capture_output=True,
         text=True,
@@ -388,10 +392,7 @@ def read_log_in_polls(fragment: str, log: Path, rounds: list[str]) -> list[str]:
     """
     script = "\n".join(
         ["set -euo pipefail", fragment]
-        + [
-            f"{round_}\nread_log_since_start\nprintf '@@@\\n%s' \"$NEW_LOG\""
-            for round_ in rounds
-        ]
+        + [f"{round_}\nread_log_since_start\nprintf '@@@\\n%s' \"$NEW_LOG\"" for round_ in rounds]
     )
     proc = subprocess.run(
         ["bash", "-c", script],
@@ -445,10 +446,12 @@ def check_log_gate() -> None:
             "a truncated log skipped past this run's marker"
         )
         # Recreated under a new inode, same story.
-        recreated = "\n".join((
-            f"mv {shlex.quote(str(log))} {shlex.quote(str(log.with_suffix('.previous')))}",
-            f"printf 'scene staged after_recreate\\r\\n' > {shlex.quote(str(log))}",
-        ))
+        recreated = "\n".join(
+            (
+                f"mv {shlex.quote(str(log))} {shlex.quote(str(log.with_suffix('.previous')))}",
+                f"printf 'scene staged after_recreate\\r\\n' > {shlex.quote(str(log))}",
+            )
+        )
         assert "after_recreate" in read_log_since(fragment, log, recreated), (
             "a recreated log skipped past this run's marker"
         )
@@ -463,8 +466,7 @@ def check_log_gate() -> None:
         )
         whole = read_log_since(fragment, whole_log, completed)
         assert (
-            "clip complete motion_thing frames=48 -> "
-            "playtest-shots/clips/motion_thing" in whole
+            "clip complete motion_thing frames=48 -> playtest-shots/clips/motion_thing" in whole
         ), f"a completed marker was not read whole: {whole!r}"
     print("OK the shared log gate reads only the log this run produced")
     check_log_gate_is_incremental(fragment)
@@ -512,7 +514,7 @@ def check_stop_run() -> None:
                 "set -euo pipefail",
                 stop_fragment(),
                 'RUN_PID=""\nRUN_PGID=""\nRUN_STOP_TIMEOUT_SEC=2',
-                "setsid bash -c 'trap \"\" TERM; sleep 30 & echo $! > "
+                'setsid bash -c \'trap "" TERM; sleep 30 & echo $! > '
                 + str(pid_file)
                 + "; wait' >/dev/null 2>&1 &",
                 'RUN_PID=$!\nRUN_PGID="$RUN_PID"',
@@ -526,7 +528,8 @@ def check_stop_run() -> None:
                 # CI box (the gates run in sequence behind a full pytest
                 # sweep) can leave a setsid bash waiting on its own start-up
                 # for seconds, and the read gave up first.
-                'for _ in $(seq 1 300); do CHILD="$(cat ' + str(pid_file)
+                'for _ in $(seq 1 300); do CHILD="$(cat '
+                + str(pid_file)
                 + ' 2>/dev/null || true)"; [[ -n "$CHILD" ]] && break; sleep 0.1; done',
                 'if [[ -z "$CHILD" ]]; then echo "group=nopid"; else',
                 # A killed process still answers kill -0 for a few ms while
@@ -535,7 +538,7 @@ def check_stop_run() -> None:
                 # single instant check is a coin flip. Poll briefly: a
                 # survivor still reads alive, a corpse only reads alive
                 # until it is gone.
-                'gone=0; for _ in $(seq 1 50); do '
+                "gone=0; for _ in $(seq 1 50); do "
                 'if ! kill -0 "$CHILD" 2>/dev/null; then gone=1; break; fi; sleep 0.1; done',
                 'if (( gone )); then echo "group=gone"; else echo "group=alive"; fi; fi',
             )
@@ -549,9 +552,7 @@ def check_stop_run() -> None:
         )
     assert proc.returncode == 0, f"stop_run exited {proc.returncode}: {proc.stderr}"
     assert "run=reaped" in proc.stdout, f"the run survived stop_run: {proc.stdout}"
-    assert "group=gone" in proc.stdout, (
-        f"the run's process group survived stop_run: {proc.stdout}"
-    )
+    assert "group=gone" in proc.stdout, f"the run's process group survived stop_run: {proc.stdout}"
     assert "group=nopid" not in proc.stdout, (
         f"the stand-in never reported a child pid: {proc.stdout}"
     )

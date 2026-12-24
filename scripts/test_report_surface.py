@@ -13,6 +13,7 @@ control soup, attribute-breakout markup) and assert structural invariants:
 the parser never raises and stays deterministic under input doubling, and
 every JUnit render reparses well-formed with values round-tripped.
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -66,7 +67,7 @@ def test_parse_client_log_survives_null_numbers() -> None:
         '[7dtd-playtest] {"v":1,"t":"result","suite":"s","case":"c",'
         '"status":"pass","ms":12,"detail":"ok"}\n'
         '[7dtd-playtest] {"v":1,"t":"done","exit_hint":[1,2]}\n'
-        '[7dtd-playtest] PASS s/c2 ok\n'
+        "[7dtd-playtest] PASS s/c2 ok\n"
     )
     parsed = playtest_log.parse_client_log(text)
     # The malformed summary/done events are skipped, the valid result event
@@ -75,9 +76,9 @@ def test_parse_client_log_survives_null_numbers() -> None:
     assert parsed["summary"] == {"pass": 1, "fail": 0, "skip": 0}, (
         f"summary must be recounted from surviving results: {parsed['summary']}"
     )
-    assert parsed["results"] == [
-        {"status": "PASS", "case": "s/c", "detail": "ok"}
-    ], f"valid sibling event lost or mangled: {parsed['results']}"
+    assert parsed["results"] == [{"status": "PASS", "case": "s/c", "detail": "ok"}], (
+        f"valid sibling event lost or mangled: {parsed['results']}"
+    )
     assert parsed["malformed_events"] == 2, (
         f"dropped events must be counted, got {parsed['malformed_events']}"
     )
@@ -93,7 +94,7 @@ def test_parse_client_log_survives_inf_and_type_garbage() -> None:
         '[7dtd-playtest] {"v":1,"t":"done","exit_hint":-Infinity}\n'
         '[7dtd-playtest] {"v":1,"t":"result","suite":"s","case":"c",'
         '"status":["pass"],"detail":12}\n'
-        '[7dtd-playtest] PASS s/c2 ok\n'
+        "[7dtd-playtest] PASS s/c2 ok\n"
     )
     parsed = playtest_log.parse_client_log(text)
     # Both inf events are dropped, so the summary falls back to recounting
@@ -106,9 +107,9 @@ def test_parse_client_log_survives_inf_and_type_garbage() -> None:
     # JSON events take precedence over human lines, so the trailing human
     # PASS is not part of results; the garbage-typed event is coerced to
     # strings, not lost, so write_junit/compare cannot raise on it.
-    assert parsed["results"] == [
-        {"status": "['PASS']", "case": "s/c", "detail": "12"}
-    ], f"coerced results wrong: {parsed['results']}"
+    assert parsed["results"] == [{"status": "['PASS']", "case": "s/c", "detail": "12"}], (
+        f"coerced results wrong: {parsed['results']}"
+    )
     assert parsed["malformed_events"] == 2, (
         f"inf events must be counted as malformed, got {parsed['malformed_events']}"
     )
@@ -179,10 +180,7 @@ _JUNK_LINES = [
 
 
 def _log_fuzz_blob(rng: random.Random) -> str:
-    lines = [
-        rng.choice(_EVENT_FRAGMENTS + _JUNK_LINES)
-        for _ in range(rng.randrange(0, 18))
-    ]
+    lines = [rng.choice(_EVENT_FRAGMENTS + _JUNK_LINES) for _ in range(rng.randrange(0, 18))]
     if rng.random() < 0.3 and lines:
         idx = rng.randrange(len(lines))
         lines[idx] = lines[idx].replace("[7dtd-playtest]", "\t[7dtd-playtest] ", 1)
@@ -217,9 +215,9 @@ def _assert_parsed_shape(parsed: ParsedClientLog, seed: int) -> None:
     summary = parsed["summary"]
     if summary is not None:
         assert set(summary) == {"pass", "fail", "skip"}, f"seed {seed}: summary {summary}"
-        assert all(
-            isinstance(v, int) and not isinstance(v, bool) for v in summary.values()
-        ), f"seed {seed}: summary types {summary}"
+        assert all(isinstance(v, int) and not isinstance(v, bool) for v in summary.values()), (
+            f"seed {seed}: summary types {summary}"
+        )
     assert len(parsed["nre_like"]) <= 50, f"seed {seed}: nre cap broken"
     assert isinstance(parsed["nre_like_total"], int) and not isinstance(
         parsed["nre_like_total"], bool
@@ -230,9 +228,7 @@ def _assert_parsed_shape(parsed: ParsedClientLog, seed: int) -> None:
     assert isinstance(parsed["malformed_events"], int) and not isinstance(
         parsed["malformed_events"], bool
     ), f"seed {seed}: malformed_events type {parsed['malformed_events']}"
-    assert parsed["malformed_events"] >= 0, (
-        f"seed {seed}: malformed_events negative"
-    )
+    assert parsed["malformed_events"] >= 0, f"seed {seed}: malformed_events negative"
 
 
 def test_fuzz_parse_client_log_survives_hostile_logs() -> None:
@@ -257,8 +253,7 @@ def test_fuzz_parse_client_log_survives_hostile_logs() -> None:
         _assert_parsed_shape(doubled, seed)
         n_single = len(parsed["results"])
         assert len(doubled["results"]) == 2 * n_single, (
-            f"seed {seed}: doubling changed result count "
-            f"{n_single} -> {len(doubled['results'])}"
+            f"seed {seed}: doubling changed result count {n_single} -> {len(doubled['results'])}"
         )
     print("PASS log_fuzz 60 hostile blobs parsed without crash or drift")
 
@@ -303,9 +298,7 @@ def _xml_attr_expected(value: str) -> str:
         if 0x7F <= o <= 0x9F or 0xD800 <= o <= 0xDFFF or o in (0xFFFE, 0xFFFF):
             continue
         kept.append(ch)
-    return (
-        "".join(kept).replace("\t", " ").replace("\n", " ").replace("\r", " ")
-    )
+    return "".join(kept).replace("\t", " ").replace("\n", " ").replace("\r", " ")
 
 
 def test_fuzz_write_junit_roundtrips_hostile_strings() -> None:
@@ -374,9 +367,7 @@ def test_write_junit_drops_xml_illegal_characters() -> None:
         assert case.get("name") == "s/cx", f"NUL must be dropped: {case.get('name')!r}"
         failure = case.find("failure")
         assert failure is not None, "failed case must carry a failure element"
-        assert failure.get("message") == "hp=0", (
-            "illegal controls must be dropped from detail"
-        )
+        assert failure.get("message") == "hp=0", "illegal controls must be dropped from detail"
     print("PASS junit_illegal_chars NUL/control bytes dropped, document stays valid")
 
 
@@ -480,9 +471,7 @@ def test_add_barrier_hits_accumulates_across_chunks() -> None:
     assert folded["chat_echo"] == 0, folded
     # An untracked name present in the chunk stays out of the table.
     tracked = {"spawn_zombie": 0}
-    playtest_log.add_barrier_hits(
-        tracked, "[7dtd-playtest] barrier spawn_vehicle\n"
-    )
+    playtest_log.add_barrier_hits(tracked, "[7dtd-playtest] barrier spawn_vehicle\n")
     assert set(tracked) == {"spawn_zombie"}, tracked
     assert tracked["spawn_zombie"] == 0, tracked
     # Per-name agreement with the independent whole-text counter, which is the
@@ -500,8 +489,7 @@ def test_pump_log_tail_survives_truncation_between_phases() -> None:
     with tempfile.TemporaryDirectory() as td:
         log_path = Path(td) / "client.log"
         log_path.write_text(
-            "[7dtd-playtest] barrier spawn_zombie\n"
-            "[7dtd-playtest] DONE exit_hint=0\n",
+            "[7dtd-playtest] barrier spawn_zombie\n[7dtd-playtest] DONE exit_hint=0\n",
             encoding="utf-8",
         )
         tail = playtest_log.LogTail(log_path)
@@ -518,9 +506,7 @@ def test_pump_log_tail_survives_truncation_between_phases() -> None:
         )
         playtest_run.pump_log_tail(tail, scan)
     got = scan.result()
-    assert [r["case"] for r in got["results"]] == ["persist/pos_survives_rejoin"], (
-        got["results"]
-    )
+    assert [r["case"] for r in got["results"]] == ["persist/pos_survives_rejoin"], got["results"]
     assert got["done"] == {"exit_hint": 0}, got["done"]
     print("PASS incremental_truncate shrink restarts tail, fresh scan per phase")
 
@@ -550,9 +536,9 @@ def test_log_tail_keeps_multibyte_char_split_across_polls() -> None:
     for line in chunk.splitlines():
         scan.feed_line(line)
     got = scan.result()
-    assert len(got["results"]) == 1 and "\N{GRINNING FACE}" in got["results"][0]["detail"], (
-        got["results"]
-    )
+    assert len(got["results"]) == 1 and "\N{GRINNING FACE}" in got["results"][0]["detail"], got[
+        "results"
+    ]
     print("PASS logtail_multibyte torn UTF-8 char survives across polls intact")
 
 
@@ -616,7 +602,7 @@ def test_loadgen_event_reader_matches_whole_read_and_resets_on_truncate() -> Non
             '{"schema":"7dtd.loadgen.event.v1","type":"state",'
             '"entityId":107,"kind":"cvar","name":"HoldingController","value":1}\n'
         )
-        noise = "not json\n{\"other\":\"wrong schema\"}\n"
+        noise = 'not json\n{"other":"wrong schema"}\n'
         path.write_text(joined + noise + state, encoding="utf-8")
         reader = playtest_run.LoadgenEventReader(path)
         got = reader.drain()
@@ -696,7 +682,7 @@ _LOADGEN_LINE_FRAGMENTS = [
 _LOADGEN_JUNK_LINES = [
     "\x00\x00binary-ish\x00",
     "not json at all",
-    "﻿leading BOM {\"schema\":\"7dtd.loadgen.event.v1\"}",
+    '﻿leading BOM {"schema":"7dtd.loadgen.event.v1"}',
     "ünïcödé　全角 combining é́ emoji 🧟",
     "{" + "}" * 300,
 ]
@@ -728,8 +714,7 @@ def test_fuzz_loadgen_events_survive_hostile_jsonl() -> None:
 
             events = playtest_run.read_loadgen_events(path)
             assert all(
-                isinstance(e, dict) and e.get("schema") == "7dtd.loadgen.event.v1"
-                for e in events
+                isinstance(e, dict) and e.get("schema") == "7dtd.loadgen.event.v1" for e in events
             ), f"seed {seed}: filter leaked a non-event"
             assert playtest_run.read_loadgen_events(path) == events, (
                 f"seed {seed}: whole-file parse is nondeterministic"
@@ -744,7 +729,7 @@ def test_fuzz_loadgen_events_survive_hostile_jsonl() -> None:
             lines = blob.splitlines(keepends=True)
             cut = rng.randrange(len(lines) + 1)
             path.write_text("".join(lines[:cut]), encoding="utf-8")
-            assert reader.drain() == events[:_kept_count(lines[:cut])], f"seed {seed}"
+            assert reader.drain() == events[: _kept_count(lines[:cut])], f"seed {seed}"
             path.write_text(blob, encoding="utf-8")
             got = reader.drain()
             want = playtest_run.read_loadgen_events(path)
@@ -752,17 +737,15 @@ def test_fuzz_loadgen_events_survive_hostile_jsonl() -> None:
 
             joined = playtest_run.loadgen_joined_entity(want)
             assert joined is None or (
-                isinstance(joined, int)
-                and not isinstance(joined, bool)
-                and joined > 0
+                isinstance(joined, int) and not isinstance(joined, bool) and joined > 0
             ), f"seed {seed}: joined id {joined!r}"
             _, _latest = playtest_run.loadgen_latest_state(want)
             failures = playtest_run.loadgen_expectation_failures(
                 want, ["protection=1"], ["protected=true"], ["x"], ["protection=x"]
             )
-            assert isinstance(failures, list) and all(
-                isinstance(f, str) for f in failures
-            ), f"seed {seed}: oracle failures {failures!r}"
+            assert isinstance(failures, list) and all(isinstance(f, str) for f in failures), (
+                f"seed {seed}: oracle failures {failures!r}"
+            )
     print("PASS loadgen_fuzz 40 hostile event files parsed and judged without crash")
 
 
@@ -841,9 +824,7 @@ def test_contract_lines_parse_under_the_games_log_prefix() -> None:
     assert parsed["summary"] == {"pass": 6, "fail": 0, "skip": 0}, parsed["summary"]
     assert parsed["done"] == {"exit_hint": 0}, parsed["done"]
     assert [r["case"] for r in parsed["results"]] == ["s/c"], parsed["results"]
-    assert playtest_log.barrier_hits_prefix(text, "spawn_vehicle:") == [
-        "spawn_vehicle:bicycle"
-    ]
+    assert playtest_log.barrier_hits_prefix(text, "spawn_vehicle:") == ["spawn_vehicle:bicycle"]
     assert playtest_log.barrier_line_hits(text, "spawn_vehicle:bicycle") == 1
     print("PASS log_contract_prefix timestamped lines parse, chat cannot forge")
 
@@ -892,9 +873,9 @@ def test_unicode_separators_do_not_split_a_log_line() -> None:
     )
     parsed = playtest_log.parse_client_log(real)
     assert [r["case"] for r in parsed["results"]] == ["smoke/dig"], parsed["results"]
-    assert parsed["results"][0]["detail"] == "detail=chat=hello world", parsed["results"][
-        0
-    ]["detail"]
+    assert parsed["results"][0]["detail"] == "detail=chat=hello world", parsed["results"][0][
+        "detail"
+    ]
     assert parsed["done"] == {"exit_hint": 1}, parsed["done"]
     print("PASS log_unicode_separators a chat separator is not a log line")
 
@@ -914,11 +895,7 @@ def test_redaction_survives_a_separator_in_a_player_name() -> None:
 
     # The unbroken spelling redacts exactly as before, and an AI line in the
     # same reply keeps its own name.
-    mixed = (
-        "'Alice' (id=171)\n"
-        "e.g. zombieBoe (id=99) kind=zombie\n"
-        "  'Bob' (id=172)\n"
-    )
+    mixed = "'Alice' (id=171)\ne.g. zombieBoe (id=99) kind=zombie\n  'Bob' (id=172)\n"
     out = playtest_run.redact_player_names(mixed, {"171", "172"})
     assert "Alice" not in out and "Bob" not in out, out
     assert "zombieBoe" in out, out
@@ -1007,15 +984,13 @@ def test_collect_visual_reviews_maps_paths_and_never_verdicts() -> None:
             },
             "result": {"summary": "clips at the shoulder"},
         }
-        (evidence / "review-gemini-20260825.json").write_text(
-            json.dumps(review), encoding="utf-8"
-        )
+        (evidence / "review-gemini-20260825.json").write_text(json.dumps(review), encoding="utf-8")
         (root / "not-a-review.json").write_text("{}", encoding="utf-8")
 
         reviews = playtest_run.collect_visual_reviews(evidence)
-        assert reviews == {
-            "demo/motion_thing": str(evidence / "review-gemini-20260825.json")
-        }, "reviews must map suite/case to the evidence path only"
+        assert reviews == {"demo/motion_thing": str(evidence / "review-gemini-20260825.json")}, (
+            "reviews must map suite/case to the evidence path only"
+        )
 
 
 def test_collect_visual_reviews_is_empty_without_a_directory() -> None:
@@ -1111,13 +1086,13 @@ def test_report_summary_prints_counts_and_fails_closed() -> None:
         assert _run_report_summary(path) == (0, "0 0 0")
 
         hostile = [
-            {},                                        # no summary key
-            {"summary": [1, 2, 3]},                    # summary not an object
-            {"summary": {"pass": "7"}},                # count as string
-            {"summary": {"pass": 1.5}},                # count as float
-            {"summary": {"pass": True}},               # bool is an int subclass
-            {"summary": {"fail": -1}},                 # negative count
-            {"summary": {"pass": float("inf")}},       # inf survives json.loads
+            {},  # no summary key
+            {"summary": [1, 2, 3]},  # summary not an object
+            {"summary": {"pass": "7"}},  # count as string
+            {"summary": {"pass": 1.5}},  # count as float
+            {"summary": {"pass": True}},  # bool is an int subclass
+            {"summary": {"fail": -1}},  # negative count
+            {"summary": {"pass": float("inf")}},  # inf survives json.loads
         ]
         for blob in hostile:
             path.write_text(json.dumps(blob), encoding="utf-8")
@@ -1164,7 +1139,7 @@ _SUMMARY_RAW = [
     "null",
     "3",
     '"summary"',
-    "﻿{\"summary\": {}}",
+    '﻿{"summary": {}}',
     "\x00\x00binary\x00",
     "ünïcödé 🧟 not json",
     '{"summary": {"pass": ',
@@ -1175,6 +1150,7 @@ _SUMMARY_RAW = [
 def _summary_fuzz_text(rng: random.Random) -> str:
     roll = rng.random()
     if roll < 0.55:
+
         def count() -> object:
             pool = _SUMMARY_COUNTS if rng.random() < 0.3 else _SUMMARY_COUNTS_OK
             return rng.choice(pool)
@@ -1219,8 +1195,8 @@ def test_fuzz_report_summary_never_launders_a_broken_lap() -> None:
                     assert all(c >= 0 for c in counts), f"seed {seed}: {counts}"
                     summary = json.loads(payload).get("summary")
                     want = [
-                        summary.get(f, 0) if isinstance(summary, dict) else 0 for f in
-                        ("pass", "fail", "skip")
+                        summary.get(f, 0) if isinstance(summary, dict) else 0
+                        for f in ("pass", "fail", "skip")
                     ]
                     assert counts == want, f"seed {seed}: {counts} != {want}"
                     accepted += 1
@@ -1283,9 +1259,13 @@ def test_artifacts_publish_by_rename_and_roll_back() -> None:
         # keeps the import graph honest.
         with mock.patch.object(os, "replace", boom):
             playtest_run.write_report(report, {"new": True})
-            playtest_run.write_junit(junit, "smoke", [
-                {"case": "s/c", "status": "FAIL", "detail": "d"},
-            ])
+            playtest_run.write_junit(
+                junit,
+                "smoke",
+                [
+                    {"case": "s/c", "status": "FAIL", "detail": "d"},
+                ],
+            )
             playtest_run.write_run_ended_marker(root, "done")
 
         # Nothing published, nothing truncated: a failed publish is invisible.

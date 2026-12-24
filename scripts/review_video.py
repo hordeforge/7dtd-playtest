@@ -44,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
         epilog=(
             "examples:\n"
             "  review_video.py <clip-dir> --intent intent.json --allow-network\n"
-            "  review_video.py <clip-dir> --intent-text '{\"purpose\":\"...\"}' \\\n"
+            '  review_video.py <clip-dir> --intent-text \'{"purpose":"..."}\' \\\n'
             "      --allow-network --json\n"
             "  make playtest-review-video SUITE=<id> INTENT=<path>\n"
             "exit codes: 0 evidence written, 1 review failed or was refused, "

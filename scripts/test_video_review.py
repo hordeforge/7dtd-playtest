@@ -5,6 +5,7 @@ Every networked behaviour is exercised through a stubbed gateway runner; the
 real provider is reachable only through the deadeye gateway with an opt-in
 credential, so this suite never spends money and never sends bytes.
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -82,8 +83,12 @@ def _envelope() -> dict[str, object]:
         "error": None,
         "raw_provider_response": None,
         "usage": {"totalTokenCount": 3},
-        "disclosure": {"network_consent": True, "third_party": "fake", "file_count": 1,
-            "total_bytes": 4},
+        "disclosure": {
+            "network_consent": True,
+            "third_party": "fake",
+            "file_count": 1,
+            "total_bytes": 4,
+        },
         "parameters": {},
     }
 
@@ -144,10 +149,11 @@ def test_an_oversized_intent_is_refused_before_it_reaches_the_gateway(
     clip = _clip(tmp_path)
     gateway = _FakeGateway()
     cases = [
-        ({**VALID_INTENT, "purpose": "p" * (video_review.MAX_INTENT_FIELD_CHARS + 1)},
-         "field 'purpose'"),
-        ({**VALID_INTENT, "questions": ["q"] * (video_review.MAX_INTENT_LIST_ITEMS + 1)},
-         "items"),
+        (
+            {**VALID_INTENT, "purpose": "p" * (video_review.MAX_INTENT_FIELD_CHARS + 1)},
+            "field 'purpose'",
+        ),
+        ({**VALID_INTENT, "questions": ["q"] * (video_review.MAX_INTENT_LIST_ITEMS + 1)}, "items"),
         ({**VALID_INTENT, "avoid": ["a" * 900] * 40}, "in total"),
     ]
     for document, expected in cases:
@@ -213,8 +219,11 @@ def test_a_timeout_that_never_fires_is_refused_before_the_upload(tmp_path: Path)
     for hostile in (float("nan"), float("inf"), float("-inf"), 0.0, -5.0, 10_000.0):
         try:
             run_review(
-                clip, intent_path=intent, allow_network=True,
-                timeout_seconds=hostile, runner=gateway,
+                clip,
+                intent_path=intent,
+                allow_network=True,
+                timeout_seconds=hostile,
+                runner=gateway,
             )
         except ReviewError as exc:
             assert "finite" in str(exc) or "within" in str(exc)
@@ -232,9 +241,7 @@ def test_a_model_identifier_must_be_a_plain_name(tmp_path: Path) -> None:
     gateway = _FakeGateway()
     for hostile in ("", "  ", "gemini 2.5 pro", "m;rm -rf /", "a" * 200, "\x1b[31m"):
         try:
-            run_review(
-                clip, intent_path=intent, allow_network=True, model=hostile, runner=gateway
-            )
+            run_review(clip, intent_path=intent, allow_network=True, model=hostile, runner=gateway)
         except ReviewError as exc:
             assert "plain model identifier" in str(exc)
         else:
@@ -255,8 +262,13 @@ def test_the_evidence_records_which_model_was_asked_for(tmp_path: Path) -> None:
     pinned = clip / "review-pinned.json"
     with _gateway_available():
         run_review(
-            clip, intent_path=intent, allow_network=True, model="gemini-2.5-pro",
-            timeout_seconds=30.0, output=pinned, runner=_FakeGateway(),
+            clip,
+            intent_path=intent,
+            allow_network=True,
+            model="gemini-2.5-pro",
+            timeout_seconds=30.0,
+            output=pinned,
+            runner=_FakeGateway(),
         )
     request = json.loads(pinned.read_text(encoding="utf-8"))["review_request"]
     assert request == {
@@ -268,7 +280,10 @@ def test_the_evidence_records_which_model_was_asked_for(tmp_path: Path) -> None:
     default = clip / "review-default.json"
     with _gateway_available():
         run_review(
-            clip, intent_path=intent, allow_network=True, output=default,
+            clip,
+            intent_path=intent,
+            allow_network=True,
+            output=default,
             runner=_FakeGateway(),
         )
     unpinned = json.loads(default.read_text(encoding="utf-8"))["review_request"]
@@ -399,7 +414,10 @@ def test_the_stored_result_is_the_normalized_one(tmp_path: Path) -> None:
     result["issues"] = [{"description": "pops", "frame": 7, "seconds": 1.5}]
     with _gateway_available():
         envelope = run_review(
-            clip, intent_path=intent, allow_network=True, output=output,
+            clip,
+            intent_path=intent,
+            allow_network=True,
+            output=output,
             runner=_FakeGateway(raw),
         )
     returned = envelope["result"]
@@ -424,7 +442,10 @@ def test_an_invalid_result_leaves_no_evidence_behind(tmp_path: Path) -> None:
     with _gateway_available():
         try:
             run_review(
-                clip, intent_path=intent, allow_network=True, output=output,
+                clip,
+                intent_path=intent,
+                allow_network=True,
+                output=output,
                 runner=_FakeGateway(broken),
             )
         except ReviewError:
@@ -449,9 +470,7 @@ def test_a_refused_review_keeps_an_earlier_evidence_file(tmp_path: Path) -> None
 
     with _gateway_available():
         try:
-            run_review(
-                clip, intent_path=intent, allow_network=True, output=output, runner=refuse
-            )
+            run_review(clip, intent_path=intent, allow_network=True, output=output, runner=refuse)
         except ReviewError as exc:
             assert "refused" in str(exc)
         else:
@@ -615,8 +634,8 @@ _RESULT_VALUE_FRAGMENTS: list[object] = [
     [1, 2],
     4.2,
     1e999,
-    -(10 ** 400),
-    10 ** 400,
+    -(10**400),
+    10**400,
     float("nan"),
     float("inf"),
     {"at_frame": 9},
@@ -648,18 +667,18 @@ def _hostile_result(rng: random.Random) -> dict[str, object]:
 
     issues = []
     if rng.random() < 0.8:
-        issues = [
-            rng.choice(_ISSUE_SHAPES)(value()) for _ in range(rng.randrange(0, 3))
-        ]
+        issues = [rng.choice(_ISSUE_SHAPES)(value()) for _ in range(rng.randrange(0, 3))]
     scores: dict[object, object] = {}
     if rng.random() < 0.8:
         scores = {rng.choice(["motion", "lighting", 7]): value() for _ in range(2)}
     doc: dict[str, object] = {
         key: rng.choice([value(), value()])
         if key in ("summary", "confidence")
-        else ([value()] if key == "strengths" else
-              (issues if key == "issues" else
-               (scores if key == "rubric_scores" else [value()])))
+        else (
+            [value()]
+            if key == "strengths"
+            else (issues if key == "issues" else (scores if key == "rubric_scores" else [value()]))
+        )
         for key in _TOP_KEYS
         if rng.random() < 0.95 or rng.random() < 0.5
     }
@@ -698,16 +717,16 @@ def test_fuzz_validate_result_never_crashes_on_hostile_gateway_output() -> None:
         for key in ("strengths", "recommended_changes", "limitations"):
             strings = result[key]
             assert isinstance(strings, list), f"seed {seed}: {key} {strings!r}"
-            assert all(
-                isinstance(item, str) and item.strip() for item in strings
-            ), f"seed {seed}: {key} {strings!r}"
+            assert all(isinstance(item, str) and item.strip() for item in strings), (
+                f"seed {seed}: {key} {strings!r}"
+            )
         scores = result["rubric_scores"]
         assert isinstance(scores, dict), f"seed {seed}: scores {scores!r}"
         for name, score in scores.items():
             assert isinstance(name, str), f"seed {seed}: score key {name!r}"
-            assert score is None or (
-                isinstance(score, float) and 0.0 <= score <= 5.0
-            ), f"seed {seed}: score {name}={score!r}"
+            assert score is None or (isinstance(score, float) and 0.0 <= score <= 5.0), (
+                f"seed {seed}: score {name}={score!r}"
+            )
         issues = result["issues"]
         assert isinstance(issues, list), f"seed {seed}: issues {issues!r}"
         for issue in issues:
