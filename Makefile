@@ -68,7 +68,7 @@ help:
 	@echo "  make test-one GATE=test_dst.py   run one gate (file name under scripts/)"
 	@echo "  make test-one GATE=<f> ARGS=...  pass ARGS to that gate (pytest flags reach the pytest one)"
 	@echo "  make lint                        ruff + shellcheck over scripts/, yamllint over .github/"
-	@echo "  make typecheck                   ty over scripts/ ([tool.ty.src] in pyproject.toml)"
+	@echo "  make typecheck                   uv check (ty) over scripts/ ([tool.ty.src])"
 	@echo "  make dst [DST_SEEDS=200]         lock deterministic-simulation sweep"
 	@echo "  make dst-soak [DST_SOAK_SEC=300] tail-bug hunt: fresh seeds until stopped"
 	@echo "  make coverage                    line coverage of scripts/ under the offline gates (.coverage)"
@@ -251,9 +251,9 @@ lint: require-uv
 	@cd "$(ROOT)" && shellcheck scripts/*.sh
 	@if [ "$(SKIP_YAML)" != 1 ]; then cd "$(ROOT)" && yamllint -c .yamllint.yml .github/; fi
 
-# Type gate: ty configuration from pyproject.toml ([tool.ty.src]).
+# Type gate: uv check runs the locked ty. Configuration from pyproject.toml ([tool.ty.src]).
 typecheck: require-uv
-	@cd "$(ROOT)" && uv run --locked ty check scripts
+	@cd "$(ROOT)" && uv check --locked --preview-features check-command
 
 # Every offline gate, in run order. `test` and `coverage` both expand this one
 # list: a gate added to only one of them is what let two gates run un-measured.

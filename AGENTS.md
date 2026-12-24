@@ -240,7 +240,7 @@ that module, or the simulation stops covering it.
 ```bash
 make test                 # offline gates (lint + typecheck + suites), no game install needed
 make lint                 # ruff + shellcheck over scripts/, yamllint over .github/
-make typecheck            # ty over scripts/ ([tool.ty.src])
+make typecheck            # uv check (ty) over scripts/ ([tool.ty.src])
 make test-one GATE=test_dst.py   # run one gate while iterating
 make check                # exactly what CI runs: test + dst DST_SEEDS=200
 make install              # build + install playtest mod
@@ -610,4 +610,4 @@ CI-able (game DLLs).
 
 ## Python type checking
 
-Use `ty` for local Python type checking. Run `uvx ty check` on the relevant paths from the project root, or `uv run ty check` if the project already pins `ty`.
+Use `ty` for local Python type checking. Run `make typecheck`: `uv check` runs the `ty` that `uv.lock` pins.

@@ -248,7 +248,7 @@ def _assert_single_component(kind: str, name: str | None, root: Path) -> None:
     never named.
     """
     assert name is not None, f"{kind} was not derived from the pair name"
-    path = Path(name)  # mypy: name is not None from here on
+    path = Path(name)  # name is not None from here on
     assert path.name == name, f"{kind}={name!r} is more than one path component"
     assert name != "." and name != "..", f"{kind}={name!r} is a relative directory"
     assert not name.startswith(("-", ".")), f"{kind}={name!r} is a flag or hidden name"

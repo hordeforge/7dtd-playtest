@@ -2845,7 +2845,7 @@ def test_heartbeat_claim_lost_policy() -> None:
 
         # A real HeartbeatThread, never started: constructing it spawns
         # nothing, so the policy loop can be driven synchronously here.
-        # The flag is read into a local before each assert because mypy
+        # The flag is read into a local before each assert because a type checker
         # otherwise carries the first False narrow across the mutating
         # tick() calls and declares the takeover branch unreachable.
         pl.acquire(owner, path=lock, live_probe=lambda: False)
