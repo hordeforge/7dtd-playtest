@@ -81,10 +81,7 @@ def _property(tree: ElementTree.Element, name: str) -> str | None:
 
 def package_references() -> list[tuple[str, str | None]]:
     tree = ElementTree.fromstring(csproj_text())
-    return [
-        (ref.get("Include", ""), ref.get("Version"))
-        for ref in tree.iter("PackageReference")
-    ]
+    return [(ref.get("Include", ""), ref.get("Version")) for ref in tree.iter("PackageReference")]
 
 
 def test_lockfile_is_written_and_restore_is_locked() -> None:
@@ -130,8 +127,7 @@ def test_package_references_are_exact_and_in_the_lock() -> None:
             f"{entry.get('resolved')!r} in the lock; regenerate the lock"
         )
         assert entry.get("contentHash"), (
-            f"{name} is locked without a contentHash, so the lock does not pin "
-            "the package bytes"
+            f"{name} is locked without a contentHash, so the lock does not pin the package bytes"
         )
 
 
@@ -223,8 +219,7 @@ def test_sdk_is_pinned() -> None:
         "toolchain than the release"
     )
     assert sdk.get("allowPrerelease") is False, (
-        "global.json must set allowPrerelease=false, or a preview SDK satisfies "
-        "the pin"
+        "global.json must set allowPrerelease=false, or a preview SDK satisfies the pin"
     )
 
 

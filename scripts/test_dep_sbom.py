@@ -121,11 +121,7 @@ def test_every_nuget_package_is_listed_at_its_locked_version() -> None:
         name: str(as_object(entry, f"packages.lock.json[{name}]")["resolved"])
         for name, entry in framework.items()
     }
-    listed = {
-        _name(c): _version(c)
-        for c in _components()
-        if _ecosystem(c) == dep_sbom.NUGET
-    }
+    listed = {_name(c): _version(c) for c in _components() if _ecosystem(c) == dep_sbom.NUGET}
     assert expected == listed, f"missing {sorted(expected.keys() - listed.keys())}"
 
 
@@ -304,8 +300,11 @@ def _drift(shipped: JsonObject, rebuilt: JsonObject) -> str:
     old, new = index(shipped), index(rebuilt)
     if old == new:
         return "components match, document body differs (regenerate)"
-    moved = sorted(f"{name} {old[name]} -> {new[name]}" for name in old.keys() & new.keys()
-                   if old[name] != new[name])
+    moved = sorted(
+        f"{name} {old[name]} -> {new[name]}"
+        for name in old.keys() & new.keys()
+        if old[name] != new[name]
+    )
     parts = [f"components {len(old)} -> {len(new)}"]
     if added := sorted(new.keys() - old.keys()):
         parts.append(f"added {added}")

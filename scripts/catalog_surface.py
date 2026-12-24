@@ -78,16 +78,13 @@ def append_suite_map(src: str) -> dict[str, list[str]]:
 
 def _add_headers(src: str) -> list[tuple[int, str]]:
     headers = [
-        (m.start(), m.group(1))
-        for m in re.finditer(r"\bstatic void Add([A-Z]\w*)\s*\(", src)
+        (m.start(), m.group(1)) for m in re.finditer(r"\bstatic void Add([A-Z]\w*)\s*\(", src)
     ]
     assert headers, "Catalog.cs lost every Add method header"
     return headers
 
 
-def _owning_add_method(
-    headers: list[tuple[int, str]], pos: int, item: str
-) -> str:
+def _owning_add_method(headers: list[tuple[int, str]], pos: int, item: str) -> str:
     owner = None
     for hpos, name in headers:
         if hpos < pos:
@@ -134,9 +131,7 @@ def add_method_case_kinds(src: str) -> dict[str, dict[str, str]]:
     """
     items = [
         (m.start(), m.group(2), "live" if m.group(1) == "Live" else "defer")
-        for m in re.finditer(
-            r'\b(Live|Defer)\s*\(\s*suite\s*,\s*"([a-z0-9_]+)"', src
-        )
+        for m in re.finditer(r'\b(Live|Defer)\s*\(\s*suite\s*,\s*"([a-z0-9_]+)"', src)
     ]
     assert items, "Catalog.cs lost every Live/Defer case"
     headers = _add_headers(src)
@@ -156,8 +151,7 @@ def add_method_barriers(src: str) -> dict[str, set[str]]:
     like "chat_echo:<token>" still match their host BARRIER_NAMES entry.
     """
     emissions = [
-        (m.start(), m.group(1))
-        for m in re.finditer(r'Report\.Barrier\(\s*"([A-Za-z0-9_]+)', src)
+        (m.start(), m.group(1)) for m in re.finditer(r'Report\.Barrier\(\s*"([A-Za-z0-9_]+)', src)
     ]
     assert emissions, "Catalog.cs lost every Report.Barrier emission"
     return _attribute_to_add_method(src, emissions)

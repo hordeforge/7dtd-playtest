@@ -8,6 +8,7 @@ machine for CI and for the third-party vision-review upload, so the text
 itself must never reach one. The cases assert on a token match, which needs
 no text; `chat_len=` is the whole diagnostic they get.
 """
+
 from __future__ import annotations
 
 import re
@@ -32,9 +33,7 @@ def main() -> int:
         "ChatProbe must expose the captured length so a case can still say how "
         "much chat arrived without saying what it said"
     )
-    assert "string Last = \"\";" in probe, (
-        "the captured text must be a private field of ChatProbe"
-    )
+    assert 'string Last = "";' in probe, "the captured text must be a private field of ChatProbe"
     # Every reader of the captured text is a consumer inside the probe itself,
     # whichever source file that reader lives in.
     mod_sources = {
@@ -43,13 +42,10 @@ def main() -> int:
         if path.name != CHAT_PROBE.name
     }
     leaked = sorted(
-        name
-        for name, src in mod_sources.items()
-        if re.search(r"ChatProbe\.Last\b(?!ength)", src)
+        name for name, src in mod_sources.items() if re.search(r"ChatProbe\.Last\b(?!ength)", src)
     )
-    assert not leaked, (
-        "these sources read ChatProbe.Last; use ChatProbe.LastLength: "
-        + ", ".join(leaked)
+    assert not leaked, "these sources read ChatProbe.Last; use ChatProbe.LastLength: " + ", ".join(
+        leaked
     )
     # The two chat cases still report what they saw, without its content.
     assert catalog.count('" chat_len=" + ChatProbe.LastLength') == 3, (

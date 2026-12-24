@@ -271,11 +271,7 @@ def build_sbom(uv_lock: JsonObject, nuget_lock: JsonObject) -> JsonObject:
             "name": PROJECT_NAME,
             "version": project_version(),
         },
-        "tools": {
-            "components": [
-                {"type": TYPE_APPLICATION, "name": f"{PROJECT_NAME}/dep_sbom"}
-            ]
-        },
+        "tools": {"components": [{"type": TYPE_APPLICATION, "name": f"{PROJECT_NAME}/dep_sbom"}]},
     }
     return {
         "bomFormat": "CycloneDX",

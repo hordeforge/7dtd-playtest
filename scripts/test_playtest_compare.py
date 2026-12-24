@@ -44,7 +44,11 @@ ZDTD_LOG = (
 def _run_cli(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(TOOL), *args],
-        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=30,
     )
 
 
@@ -105,6 +109,7 @@ def test_identical_sides_have_no_findings(tmp_path: Path) -> None:
 def test_report_json_wall_axis(tmp_path: Path) -> None:
     """Report JSONs carry wall_sec; the diff surfaces it as a cost axis and
     labels the sides, never as a per-case finding."""
+
     def report(server: str, wall: float, passn: int) -> dict:
         return {
             "server": server,
@@ -121,7 +126,7 @@ def test_report_json_wall_axis(tmp_path: Path) -> None:
     r = _run_cli("--stock", str(s), "--zdtd", str(z), "--out", str(out))
     assert r.returncode == 0, r.stderr
     payload = json.loads((out / "playtest-compare.json").read_text(encoding="utf-8"))
-    assert payload["findings"] == []          # wall is an axis, not a mismatch
+    assert payload["findings"] == []  # wall is an axis, not a mismatch
     assert payload["stock"]["wall"] == 157.1
     assert payload["zdtd"]["wall"] == 128.0
     assert payload["stock"]["server"] == "stock"
@@ -140,8 +145,10 @@ def test_nonexistent_input_refuses_diff(tmp_path: Path) -> None:
     comparison outputs."""
     r = _run_bad_input(
         tmp_path,
-        "--stock", str(tmp_path / "nope.json"),
-        "--zdtd", str(tmp_path / "also-nope.json"),
+        "--stock",
+        str(tmp_path / "nope.json"),
+        "--zdtd",
+        str(tmp_path / "also-nope.json"),
     )
     assert r.returncode == 2, r.stderr
     assert "--stock" in r.stderr and "not a readable file" in r.stderr
@@ -196,10 +203,13 @@ def test_exit_codes_documented_in_help() -> None:
     r = _run_cli("--help")
     assert r.returncode == 0, r.stderr
     assert "Exit codes:" in r.stdout
-    for line in ("0  comparison written", "1  neither side had a playtest result line",
-                 "2  a side has no input",
-                 "3  an input is not within --require-fresh-minutes of now",
-                 "or dated in the future"):
+    for line in (
+        "0  comparison written",
+        "1  neither side had a playtest result line",
+        "2  a side has no input",
+        "3  an input is not within --require-fresh-minutes of now",
+        "or dated in the future",
+    ):
         assert line in r.stdout, line
 
 
@@ -210,7 +220,7 @@ def test_missing_side_refuses_diff(tmp_path: Path) -> None:
     s = tmp_path / "stock" / f"report-{now}.json"
     s.parent.mkdir(parents=True)
     s.write_text(json.dumps(_report("stock", now)), encoding="utf-8")
-    z = tmp_path / "zdtd"   # empty dir: side never ran
+    z = tmp_path / "zdtd"  # empty dir: side never ran
     z.mkdir()
     out = tmp_path / "out"
     r = _run_cli("--stock-dir", str(s.parent), "--zdtd-dir", str(z), "--out", str(out))
@@ -230,8 +240,16 @@ def test_stale_report_refuses_diff(tmp_path: Path) -> None:
     s.write_text(json.dumps(_report("stock", old)), encoding="utf-8")
     z.write_text(json.dumps(_report("zdtd", old)), encoding="utf-8")
     out = tmp_path / "out"
-    r = _run_cli("--stock-dir", str(s.parent), "--zdtd-dir", str(z.parent),
-                 "--out", str(out), "--require-fresh-minutes", "60")
+    r = _run_cli(
+        "--stock-dir",
+        str(s.parent),
+        "--zdtd-dir",
+        str(z.parent),
+        "--out",
+        str(out),
+        "--require-fresh-minutes",
+        "60",
+    )
     assert r.returncode == 3, r.stderr
     assert "comparison inputs are stale" in r.stderr
     assert not (out / "playtest-compare.json").exists()
@@ -243,8 +261,9 @@ def test_future_epoch_refuses_freshness_guard(tmp_path: Path) -> None:
     future = int(time.time()) + 50 * 365 * 86400
     s, z = _report_pair(tmp_path, future)
     out = tmp_path / "out"
-    r = _run_cli("--stock", str(s), "--zdtd", str(z), "--out", str(out),
-                 "--require-fresh-minutes", "60")
+    r = _run_cli(
+        "--stock", str(s), "--zdtd", str(z), "--out", str(out), "--require-fresh-minutes", "60"
+    )
     assert r.returncode == 3, r.stderr
     assert "comparison inputs are stale" in r.stderr
     assert not (out / "playtest-compare.json").exists()
@@ -255,9 +274,16 @@ def test_oversized_freshness_window_is_a_usage_error(tmp_path: Path) -> None:
     is unbounded: a value past the float range used to raise OverflowError
     instead of the usage error every other bad value gets."""
     s, z = _report_pair(tmp_path, int(time.time()))
-    r = _run_cli("--stock", str(s), "--zdtd", str(z),
-                 "--out", str(tmp_path / "out"),
-                 "--require-fresh-minutes", "9" * 400)
+    r = _run_cli(
+        "--stock",
+        str(s),
+        "--zdtd",
+        str(z),
+        "--out",
+        str(tmp_path / "out"),
+        "--require-fresh-minutes",
+        "9" * 400,
+    )
     assert r.returncode == 2, r.stderr
     assert "at most" in r.stderr
     assert "Traceback" not in r.stderr
@@ -281,8 +307,7 @@ def test_baseline_outputs_are_published_atomically(tmp_path: Path) -> None:
         raise OSError("simulated crash before publish")
 
     with mock.patch("os.replace", failing_replace), pytest.raises(OSError):
-        playtest_compare.write_text_atomic(
-            baseline, json.dumps({"generation": "next"}))
+        playtest_compare.write_text_atomic(baseline, json.dumps({"generation": "next"}))
     assert baseline.read_text(encoding="utf-8") == '{"generation": "previous"}'
     assert not list(out.glob(".playtest-compare.json.tmp.*"))
 
@@ -343,11 +368,17 @@ def test_newest_report_picks_greatest_name_on_mtime_tie(tmp_path: Path) -> None:
 
     def write(name: str, passn: int) -> None:
         p = d / name
-        p.write_text(_json.dumps({
-            "server": "stock", "ran_epoch": None,
-            "summary": {"pass": passn, "fail": 0, "skip": 0},
-            "results": [{"case": "smoke/join", "status": "PASS"}],
-        }), encoding="utf-8")
+        p.write_text(
+            _json.dumps(
+                {
+                    "server": "stock",
+                    "ran_epoch": None,
+                    "summary": {"pass": passn, "fail": 0, "skip": 0},
+                    "results": [{"case": "smoke/join", "status": "PASS"}],
+                }
+            ),
+            encoding="utf-8",
+        )
 
     write("report-100.json", 1)
     write("report-200.json", 2)
@@ -393,8 +424,16 @@ def test_orchestrator_report_diffs_through_dir_mode(tmp_path: Path) -> None:
     write(zdtd, now + 1, "zdtd", None)
 
     out = tmp_path / "out"
-    r = _run_cli("--stock-dir", str(stock), "--zdtd-dir", str(zdtd),
-                 "--out", str(out), "--require-fresh-minutes", "60")
+    r = _run_cli(
+        "--stock-dir",
+        str(stock),
+        "--zdtd-dir",
+        str(zdtd),
+        "--out",
+        str(out),
+        "--require-fresh-minutes",
+        "60",
+    )
     assert r.returncode == 0, r.stderr
     payload = json.loads((out / "playtest-compare.json").read_text(encoding="utf-8"))
     assert payload["compared"] is True
@@ -439,10 +478,10 @@ def test_orchestrator_payload_keys_match_consumer_contract() -> None:
     assert "run_epoch = int(epoch_now())" in src, (
         "run epoch no longer reads the orchestrator's clock seam"
     )
-    assert 'report-{run_epoch}.json' in src, (
+    assert "report-{run_epoch}.json" in src, (
         "producer report filename no longer matches newest_report's glob"
     )
-    assert 'junit-{run_epoch}.xml' in src, (
+    assert "junit-{run_epoch}.xml" in src, (
         "producer junit filename is no longer the report's twin epoch"
     )
     produced = f"report-{int(playtest_run.epoch_now())}.json"
@@ -475,9 +514,7 @@ def test_hostile_case_cannot_author_markdown(tmp_path: Path) -> None:
     )
     r = _run(tmp_path, stock_log, ZDTD_LOG)
     assert r.returncode == 0, r.stderr
-    payload = json.loads(
-        (tmp_path / "out" / "playtest-compare.json").read_text(encoding="utf-8")
-    )
+    payload = json.loads((tmp_path / "out" / "playtest-compare.json").read_text(encoding="utf-8"))
     # Data fidelity survives in the machine-readable artifact.
     assert any(c["case"] == f"smoke/{hostile}" for c in payload["cases"])
     report_md = (tmp_path / "out" / "playtest-compare.md").read_text(encoding="utf-8")
@@ -491,6 +528,7 @@ def test_non_string_case_in_report_does_not_crash_diff(tmp_path: Path) -> None:
     """A report JSON can carry any JSON value where a case id belongs; the
     diff must coerce it like every other parser here instead of crashing
     sorted() on a str/int key mix."""
+
     def report(server: str, case: object) -> dict:
         return {
             "server": server,
@@ -514,9 +552,30 @@ def test_non_string_case_in_report_does_not_crash_diff(tmp_path: Path) -> None:
 # duration or a wall clock belongs. The parser must take every one of them and
 # still produce a comparison, or refuse the input with a documented exit code.
 _HOSTILE_SCALARS: tuple[object, ...] = (
-    None, True, False, 0, -1, 7, 1 << 70, 1.5, float("inf"), float("nan"),
-    "", "x", "PASS", "3", "0x10", "[]", "{}", [1, 2], {"k": "v"},
-    "a|b\nc`d", "\x00\x1f\x7f\x9f", "‮rtl‭", "\U0001f600", "-",  # noqa: PLE2502
+    None,
+    True,
+    False,
+    0,
+    -1,
+    7,
+    1 << 70,
+    1.5,
+    float("inf"),
+    float("nan"),
+    "",
+    "x",
+    "PASS",
+    "3",
+    "0x10",
+    "[]",
+    "{}",
+    [1, 2],
+    {"k": "v"},
+    "a|b\nc`d",
+    "\x00\x1f\x7f\x9f",
+    "‮rtl‭",
+    "\U0001f600",
+    "-",  # noqa: PLE2502
 )
 
 
@@ -533,11 +592,15 @@ def _hostile_payload(rng: random.Random) -> object:
     if rng.random() < 0.85:
         rows: list[object] = []
         for _ in range(rng.randrange(0, 4)):
-            row = rng.choice(_HOSTILE_SCALARS) if rng.random() < 0.15 else {
-                "case": rng.choice(_HOSTILE_SCALARS),
-                "status": rng.choice(_HOSTILE_SCALARS),
-                "detail": rng.choice(_HOSTILE_SCALARS),
-            }
+            row = (
+                rng.choice(_HOSTILE_SCALARS)
+                if rng.random() < 0.15
+                else {
+                    "case": rng.choice(_HOSTILE_SCALARS),
+                    "status": rng.choice(_HOSTILE_SCALARS),
+                    "detail": rng.choice(_HOSTILE_SCALARS),
+                }
+            )
             rows.append(row)
         payload["results"] = rng.choice(_HOSTILE_SCALARS) if rng.random() < 0.15 else rows
     if rng.random() < 0.8:
@@ -562,15 +625,19 @@ def _hostile_side(rng: random.Random, path: Path) -> None:
         # A log, or a truncated/mangled one: the non-JSON fallback path.
         path.write_text(
             "".join(
-                rng.choice([
-                    "[7dtd-playtest] PASS smoke/join detail=ok\n",
-                    "[7dtd-playtest] " + json.dumps(_hostile_payload(rng)) + "\n",
-                    "[7dtd-playtest] SUMMARY pass=x fail=\n",
-                    '{"results": [\n', "\x00\xff\xfe truncated \xe2\x82",
-                ])
+                rng.choice(
+                    [
+                        "[7dtd-playtest] PASS smoke/join detail=ok\n",
+                        "[7dtd-playtest] " + json.dumps(_hostile_payload(rng)) + "\n",
+                        "[7dtd-playtest] SUMMARY pass=x fail=\n",
+                        '{"results": [\n',
+                        "\x00\xff\xfe truncated \xe2\x82",
+                    ]
+                )
                 for _ in range(rng.randrange(0, 5))
             ),
-            encoding="utf-8", errors="replace",
+            encoding="utf-8",
+            errors="replace",
         )
         return
     payload = _hostile_payload(rng)
@@ -616,9 +683,7 @@ def test_fuzz_compare_survives_hostile_report_pairs(tmp_path: Path) -> None:
             assert not (out / "playtest-compare.json").exists()
             continue
         compared += 1
-        payload = json.loads(
-            (out / "playtest-compare.json").read_text(encoding="utf-8")
-        )
+        payload = json.loads((out / "playtest-compare.json").read_text(encoding="utf-8"))
         # Every row the diff emitted is a usable row: a string case id, string
         # statuses, string details, and int counts. A coerced value that is
         # still the wrong type would break the next consumer of this artifact

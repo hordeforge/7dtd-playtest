@@ -13,6 +13,7 @@ report and publishes last month's number).
 The gates drive the shipped functions, not a reimplementation of them, and
 substitute only the one thing a test cannot have: a measured `.coverage` file.
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -57,9 +58,7 @@ def _fake_coverage_json(percent: float) -> AbstractContextManager[None]:
         out.write_text(json.dumps(rendered), encoding="utf-8")
         return subprocess.CompletedProcess(argv, 0)
 
-    return cast(
-        "AbstractContextManager[None]", mock.patch.object(subprocess, "run", run)
-    )
+    return cast("AbstractContextManager[None]", mock.patch.object(subprocess, "run", run))
 
 
 def test_colour_bands_cover_every_percentage() -> None:
@@ -106,9 +105,7 @@ def test_percentage_rounds_the_measured_total_and_removes_the_scratch() -> None:
             with contextlib.chdir(td), _fake_coverage_json(reported):
                 got = cb.percentage()
             assert got == want, f"{reported}% must report {want}, got {got}"
-            assert not Path(td, SCRATCH).exists(), (
-                f"{SCRATCH} survived a successful read in {td}"
-            )
+            assert not Path(td, SCRATCH).exists(), f"{SCRATCH} survived a successful read in {td}"
 
 
 def test_scratch_is_removed_even_when_the_read_fails() -> None:
@@ -164,19 +161,21 @@ def test_main_reports_a_failed_measurement_distinctly_from_bad_usage() -> None:
     """
     with tempfile.TemporaryDirectory(prefix="playtest-badge-") as td:
         out = Path(td) / "badge.svg"
-        with contextlib.chdir(td), mock.patch.object(
-            cb, "percentage", side_effect=OSError("no such file: .coverage")
-        ), contextlib.redirect_stderr(io.StringIO()) as stderr:
+        with (
+            contextlib.chdir(td),
+            mock.patch.object(cb, "percentage", side_effect=OSError("no such file: .coverage")),
+            contextlib.redirect_stderr(io.StringIO()) as stderr,
+        ):
             assert cli(str(out)) == 1, "missing coverage data must be exit 1"
         assert "no such file" in stderr.getvalue(), stderr.getvalue()
         assert not out.exists(), "a failed measurement must write no badge"
 
-        failed = subprocess.CalledProcessError(
-            returncode=1, cmd=["coverage", "json"]
-        )
-        with contextlib.chdir(td), mock.patch.object(
-            cb, "percentage", side_effect=failed
-        ), contextlib.redirect_stderr(io.StringIO()) as stderr:
+        failed = subprocess.CalledProcessError(returncode=1, cmd=["coverage", "json"])
+        with (
+            contextlib.chdir(td),
+            mock.patch.object(cb, "percentage", side_effect=failed),
+            contextlib.redirect_stderr(io.StringIO()) as stderr,
+        ):
             assert cli(str(out)) == 1, "a failed `coverage json` must be exit 1"
         assert "make coverage" in stderr.getvalue(), stderr.getvalue()
         assert not out.exists(), "a failed measurement must write no badge"

@@ -13,6 +13,7 @@ longer runs. Message strings the search needs are wrapped across lines in the
 source and cannot be matched on the stripped text; those two are matched
 against the raw file and say so where they are used.
 """
+
 from __future__ import annotations
 
 import sys
@@ -91,7 +92,7 @@ def test_peer_ready_state_gates_shared_fixture_teleport() -> None:
 def test_peer_clears_inherited_scenario_environment() -> None:
     """The peer must pop inherited scenario env keys to avoid cross-contamination."""
     assert "run_suite: bool = True" in RUNNER_CODE
-    assert 'env.pop(key, None)' in RUNNER_CODE
+    assert "env.pop(key, None)" in RUNNER_CODE
     assert "run_suite=bool(peer_client_suite)" in RUNNER_CODE
 
 

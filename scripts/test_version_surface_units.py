@@ -53,7 +53,7 @@ def make_uv_workflow(path: Path, *, uv_version: str, inline: bool) -> None:
     pin = f'"{uv_version}"' if inline else "${{ env.UV_VERSION }}"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        f"env:\n  UV_VERSION: \"{uv_version}\"\n\njobs:\n  gate:\n    steps:\n"
+        f'env:\n  UV_VERSION: "{uv_version}"\n\njobs:\n  gate:\n    steps:\n'
         f"      - uses: astral-sh/setup-uv@deadbeef\n        with:\n"
         f"          version: {pin}\n      - run: make test\n",
         encoding="utf-8",
@@ -62,18 +62,14 @@ def make_uv_workflow(path: Path, *, uv_version: str, inline: bool) -> None:
 
 def assert_nuget_pins() -> None:
     """net48 reference assemblies stay exact-pinned, restore locked to nuget.org."""
-    csproj = (_ROOT / "Source" / "PlayTestMod" / "PlayTestMod.csproj").read_text(
-        encoding="utf-8"
-    )
+    csproj = (_ROOT / "Source" / "PlayTestMod" / "PlayTestMod.csproj").read_text(encoding="utf-8")
     assert re.search(
         r'Include="Microsoft\.NETFramework\.ReferenceAssemblies"'
         r'\s+Version="\[1\.0\.3\]"',
         csproj,
     ), "csproj must exact-pin Microsoft.NETFramework.ReferenceAssemblies to [1.0.3]"
     lock = json.loads(
-        (_ROOT / "Source" / "PlayTestMod" / "packages.lock.json").read_text(
-            encoding="utf-8"
-        )
+        (_ROOT / "Source" / "PlayTestMod" / "packages.lock.json").read_text(encoding="utf-8")
     )
     requested = lock["dependencies"][".NETFramework,Version=v4.8"][
         "Microsoft.NETFramework.ReferenceAssemblies"
@@ -84,12 +80,8 @@ def assert_nuget_pins() -> None:
     nuget = (_ROOT / "nuget.config").read_text(encoding="utf-8")
     assert "<clear" in nuget, "nuget.config must <clear /> extra package sources"
     assert "api.nuget.org" in nuget, "nuget.config must name nuget.org as the only feed"
-    release = (_ROOT / ".github" / "workflows" / "release.yml").read_text(
-        encoding="utf-8"
-    )
-    assert "ubuntu-latest" not in release, (
-        "release.yml must not use floating ubuntu-latest"
-    )
+    release = (_ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert "ubuntu-latest" not in release, "release.yml must not use floating ubuntu-latest"
     assert "ubuntu-24.04" in release, "release.yml must pin ubuntu-24.04 like CI"
 
 
@@ -104,18 +96,16 @@ def assert_toolchain_pins() -> None:
     both at whatever SDK answered, and a new SDK can fail the
     `TreatWarningsAsErrors` gate on a diagnostic nobody opted into.
     """
-    csproj = (_ROOT / "Source" / "PlayTestMod" / "PlayTestMod.csproj").read_text(
-        encoding="utf-8"
-    )
+    csproj = (_ROOT / "Source" / "PlayTestMod" / "PlayTestMod.csproj").read_text(encoding="utf-8")
     for tag, value in (
         ("LangVersion", "12.0"),
         ("AnalysisLevel", "8.0"),
         ("Deterministic", "true"),
         ("EnableSourceControlManagerQueries", "false"),
     ):
-        assert re.search(
-            rf"<{tag}>{re.escape(value)}</{tag}>", csproj
-        ), f"csproj must pin <{tag}> to {value}, not `latest` or a default"
+        assert re.search(rf"<{tag}>{re.escape(value)}</{tag}>", csproj), (
+            f"csproj must pin <{tag}> to {value}, not `latest` or a default"
+        )
     assert "<PathMap>$(MSBuildThisFileDirectory)=" in csproj, (
         "csproj must map the checkout path out of the dll/pdb via PathMap"
     )
@@ -188,8 +178,7 @@ def make_root(
     if removed_section:
         marker = "**Breaking.** use the replacement instead\n\n" if breaking else ""
         table = (
-            "\n| Removed | Use instead |\n|---|---|\n"
-            "| `Old.Symbol` | `New.Symbol` |\n"
+            "\n| Removed | Use instead |\n|---|---|\n| `Old.Symbol` | `New.Symbol` |\n"
             if replacement_table
             else ""
         )
@@ -284,9 +273,7 @@ def main() -> int:
         target = base / "elsewhere" / ".git"
         make_git_dir(target, {"v2.0.0": "f" * 40}, [])
         pointer.mkdir()
-        pointer.joinpath(".git").write_text(
-            f"gitdir: {target}\n", encoding="utf-8"
-        )
+        pointer.joinpath(".git").write_text(f"gitdir: {target}\n", encoding="utf-8")
         assert discover_tag_versions(pointer) == ["2.0.0"], discover_tag_versions(pointer)
         print("OK a .git worktree pointer file resolves to the real git dir")
 

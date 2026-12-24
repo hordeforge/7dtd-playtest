@@ -9,6 +9,7 @@ gate drives the real recorder and the shipped CLI: a file moved aside comes
 back byte for byte at its original path, and nothing is written without
 `--apply`.
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -60,9 +61,15 @@ def test_wiped_world_is_restorable_from_its_manifest() -> None:
         for _src, dest in pairs:
             assert dest.is_file(), f"{dest} must hold the quarantined bytes"
 
-        rc = qr.main([
-            "restore", entries[0].name, "--quarantine", str(qroot), "--apply",
-        ])
+        rc = qr.main(
+            [
+                "restore",
+                entries[0].name,
+                "--quarantine",
+                str(qroot),
+                "--apply",
+            ]
+        )
         assert rc == 0, f"restore should succeed, got {rc}"
         for name, body in payloads.items():
             restored = world / name
@@ -303,10 +310,12 @@ def test_move_is_recorded_before_the_bytes_leave_their_path() -> None:
 
         def spy(src: str, dst: str) -> str:
             entry = qr.entries(qroot)[0]
-            seen.append((
-                Path(dst).is_file(),
-                [src_path.name for src_path, _ in qr.read_manifest(entry)],
-            ))
+            seen.append(
+                (
+                    Path(dst).is_file(),
+                    [src_path.name for src_path, _ in qr.read_manifest(entry)],
+                )
+            )
             return real_move(src, dst)
 
         with mock.patch("playtest_run.shutil.move", side_effect=spy):
@@ -329,8 +338,9 @@ def test_unrecordable_move_leaves_the_world_in_place() -> None:
         (world / "players.zsv").write_text("players", encoding="utf-8")
 
         stderr = io.StringIO()
-        with contextlib.redirect_stderr(stderr), mock.patch.object(
-            qr, "record", side_effect=OSError("manifest unwritable")
+        with (
+            contextlib.redirect_stderr(stderr),
+            mock.patch.object(qr, "record", side_effect=OSError("manifest unwritable")),
         ):
             try:
                 playtest_run.fresh_zdtd_world(world, qroot)
@@ -355,8 +365,9 @@ def test_the_log_is_kept_when_its_preserved_copy_is_unrecordable() -> None:
         log = root / "client.log"
         log.write_text("previous run", encoding="utf-8")
 
-        with contextlib.redirect_stderr(io.StringIO()), mock.patch.object(
-            qr, "record", side_effect=OSError("manifest unwritable")
+        with (
+            contextlib.redirect_stderr(io.StringIO()),
+            mock.patch.object(qr, "record", side_effect=OSError("manifest unwritable")),
         ):
             assert playtest_run.snapshot_previous_log(log, qroot, "client-log") is False, (
                 "an unrecordable preserved copy must not license truncation"
@@ -367,9 +378,19 @@ def test_the_log_is_kept_when_its_preserved_copy_is_unrecordable() -> None:
         assert playtest_run.snapshot_previous_log(log, qroot, "client-log") is True
         log.write_text("this run", encoding="utf-8")  # the caller's truncation
         entry = qr.entries(qroot)[-1]  # the failed attempt left an empty entry
-        assert qr.main([
-            "restore", entry.name, "--quarantine", str(qroot), "--apply", "--force",
-        ]) == 0
+        assert (
+            qr.main(
+                [
+                    "restore",
+                    entry.name,
+                    "--quarantine",
+                    str(qroot),
+                    "--apply",
+                    "--force",
+                ]
+            )
+            == 0
+        )
         assert log.read_text(encoding="utf-8") == "previous run"
         print("PASS the client log is preserved before it may be truncated")
 
@@ -387,8 +408,9 @@ def test_prune_reports_an_entry_it_could_not_delete() -> None:
         (qroot / "20260101T000000Z-client-log").mkdir()
 
         stderr = io.StringIO()
-        with contextlib.redirect_stderr(stderr), mock.patch(
-            "playtest_run.shutil.rmtree", side_effect=OSError("device busy")
+        with (
+            contextlib.redirect_stderr(stderr),
+            mock.patch("playtest_run.shutil.rmtree", side_effect=OSError("device busy")),
         ):
             playtest_run.prune_quarantine(qroot, keep=1)
 
@@ -524,8 +546,10 @@ def test_fuzz_manifest_reader_never_guesses_a_path() -> None:
         entry = root / "entry"
         entry.mkdir()
         (entry / qr.MANIFEST_NAME).write_text(
-            json.dumps({"src": str(root / "d\x00st"), "dest": str(kept)}) + "\n"
-            + json.dumps({"src": str(root / "back"), "dest": str(kept)}) + "\n",
+            json.dumps({"src": str(root / "d\x00st"), "dest": str(kept)})
+            + "\n"
+            + json.dumps({"src": str(root / "back"), "dest": str(kept)})
+            + "\n",
             encoding="utf-8",
         )
         out, err = io.StringIO(), io.StringIO()

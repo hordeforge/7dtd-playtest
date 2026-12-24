@@ -6,6 +6,7 @@ be able to pass Act/Wait/Assert to CaseDef.Live without copying the timing
 state machine or falling back to SetBlockRpc damage. This gate reads the
 shipped C#; it does not reimplement the probe.
 """
+
 from __future__ import annotations
 
 import re
@@ -112,8 +113,7 @@ def main() -> int:
     )
     hits = forbidden_in(attack + press + release, attack_forbidden)
     assert not hits, (
-        "attack path must not write blocks, simulate hits, or give inventory; found "
-        + repr(hits)
+        "attack path must not write blocks, simulate hits, or give inventory; found " + repr(hits)
     )
     assert "PulsePrimaryAttack" in helpers, "stock pulse helper must remain (weaker combat path)"
     assert "PulsePrimaryAttack" not in src, "MiningProbe must not call PulsePrimaryAttack"
@@ -148,9 +148,7 @@ def main() -> int:
 
     assert "MiningProbe" in readme, "README must document MiningProbe for providers"
     assert "MiningSpec" in readme and "mining_harvest" in readme
-    assert "test_mining_probe_surface.py" in makefile, (
-        "make test must run this gate"
-    )
+    assert "test_mining_probe_surface.py" in makefile, "make test must run this gate"
     assert "MiningProbe" in agents, "AGENTS.md public API must name MiningProbe"
 
     # Do not park mining scratch on CaseCtx: the probe owns the state.

@@ -9,6 +9,7 @@ starts behind the newest tag or prepared version, or when a lightweight tag is n
 notes, so a bump cannot ship half-applied, unlinked, or without
 consumer-facing notes.
 """
+
 from __future__ import annotations
 
 import re
@@ -42,7 +43,7 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 def read_mod_info_version(path: Path) -> str:
     text = path.read_text(encoding="utf-8")
     m = re.search(r'<Version\s+value="([^"]+)"', text)
-    assert m, f"{path.relative_to(ROOT)}: <Version value=\"...\" /> element missing"
+    assert m, f'{path.relative_to(ROOT)}: <Version value="..." /> element missing'
     return m.group(1)
 
 
@@ -83,7 +84,9 @@ def main() -> int:
 
     undeclared = undeclared_breaking_sections(changelog)
     assert not undeclared, (
-        "CHANGELOG.md has a ### Removed section with no " + BREAKING_MARKER + " marker in: "
+        "CHANGELOG.md has a ### Removed section with no "
+        + BREAKING_MARKER
+        + " marker in: "
         + ", ".join(undeclared)
         + "; a pre-1.0 minor may remove a public symbol, but the entry has to say so "
         "and name the replacement (see the release model at the top of the file)"
@@ -136,9 +139,7 @@ def main() -> int:
     base = unreleased_compare_base(changelog)
     if tag_versions:
         newest = tag_versions[-1]
-        expected = max(
-            [manifest, newest], key=lambda version: tuple(map(int, version.split(".")))
-        )
+        expected = max([manifest, newest], key=lambda version: tuple(map(int, version.split("."))))
         assert base == expected, (
             "CHANGELOG.md [Unreleased] compares from "
             + (f"v{base}" if base else "nothing")
@@ -168,7 +169,7 @@ def main() -> int:
         problems = uv_pin_problems(workflow.read_text(encoding="utf-8"), floor)
         assert not problems, (
             f"{workflow.relative_to(ROOT)}: " + "; ".join(problems) + f". Bump UV_VERSION to "
-            f'{floor} (pyproject [tool.uv] required-version) in the same commit as the workflows.'
+            f"{floor} (pyproject [tool.uv] required-version) in the same commit as the workflows."
         )
         print(f"OK {workflow.relative_to(ROOT)} pins uv {floor} like pyproject")
     return 0

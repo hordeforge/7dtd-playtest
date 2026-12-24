@@ -96,9 +96,7 @@ class VirtualClock:
 
     def advance_to(self, epoch: float) -> None:
         if epoch < self._now:
-            raise InvariantViolation(
-                f"virtual clock moved backwards: {self._now} -> {epoch}"
-            )
+            raise InvariantViolation(f"virtual clock moved backwards: {self._now} -> {epoch}")
         self._now = float(epoch)
 
 
@@ -257,7 +255,5 @@ class Simulation:
             self.check_invariants()
             wait = 0.0 if delay is None else float(delay)
             if wait < 0.0:
-                raise InvariantViolation(
-                    f"actor {item.actor_name} yielded negative delay {wait}"
-                )
+                raise InvariantViolation(f"actor {item.actor_name} yielded negative delay {wait}")
             self._push(self.clock.now() + wait, item.actor_name, item.gen)

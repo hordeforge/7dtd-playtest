@@ -26,7 +26,7 @@ MOD_FILES = ("ModInfo.xml", "7dtd-playtest.dll")
 ZIP_EPOCH = (1980, 1, 1, 0, 0, 0)
 MANIFEST = (
     '<?xml version="1.0" encoding="UTF-8" ?>\n'
-    '<xml>\n'
+    "<xml>\n"
     '  <Name value="7dtd-playtest" />\n'
     '  <Version value="9.9.9" />\n'
     "</xml>\n"

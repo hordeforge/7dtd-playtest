@@ -7,6 +7,7 @@ No game binaries. Pins the ownership contract:
   instance named srv-<pair>/client-<pair>, and every sb call is a real
   subprocess whose failure surfaces as TargetError.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -534,8 +535,7 @@ def test_sb_output_with_non_ascii_bytes_is_decoded_not_raised() -> None:
         root = Path(td)
         _fake_sb(
             root,
-            "printf 'ready for /home/caf\\xc3\\xa9/instances\\n'\n"
-            "printf 'raw byte: \\xe9\\n'\n",
+            "printf 'ready for /home/caf\\xc3\\xa9/instances\\n'\nprintf 'raw byte: \\xe9\\n'\n",
         )
         proc = pt._run_sb(_plan_on(root), ["up", "srv-x"], check=False)
         assert "café" in proc.stdout, proc.stdout

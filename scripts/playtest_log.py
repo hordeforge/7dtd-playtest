@@ -75,7 +75,7 @@ def contract_tail(line: str, marker: str = MARKER) -> str | None:
     start = line.find("[")
     if start < 0 or not line.startswith(marker, start):
         return None
-    return line[start + len(marker):].strip()
+    return line[start + len(marker) :].strip()
 
 
 def _key_values(tokens: list[str]) -> dict[str, str]:
@@ -237,7 +237,9 @@ class ClientLogScan:
                             "detail": (
                                 detail
                                 if isinstance(detail, str)
-                                else "" if detail is None else str(detail)
+                                else ""
+                                if detail is None
+                                else str(detail)
                             ),
                         }
                     )

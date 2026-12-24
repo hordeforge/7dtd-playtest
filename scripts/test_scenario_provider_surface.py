@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Structural guard for the public external-scenario provider contract."""
+
 from __future__ import annotations
 
 import re
@@ -45,9 +46,7 @@ def check_asset_name_round_trip() -> None:
         "the old name is back; the marker and the directory must share one "
         "function or they drift again"
     )
-    asset_body = method_body(
-        helpers, r"public\s+static\s+string\s+AssetName\s*\([^)]*\)"
-    )
+    asset_body = method_body(helpers, r"public\s+static\s+string\s+AssetName\s*\([^)]*\)")
     assert "Normalize(NormalizationForm.FormC)" in asset_body, (
         "AssetName must normalize to NFC: the same name typed decomposed and "
         "composed is one character to a reader and two directories here"
@@ -83,8 +82,7 @@ def check_asset_name_round_trip() -> None:
         "all name the same directory"
     )
     assert "_activeId != Helpers.AssetName(id)" in cliprecorder, (
-        "End must compare against the same name Begin stored, or a clip can "
-        "never be ended"
+        "End must compare against the same name Begin stored, or a clip can never be ended"
     )
     print("OK clip id, staged name and frames directory are one AssetName")
 
@@ -203,18 +201,12 @@ def main() -> int:
     assert "ClipRecorder.Tick(Runner.Finished)" in runner, (
         "the gmUpdate hook must tick the on-demand clip recorder"
     )
-    assert "BeginClip" in readme, (
-        "README must document the on-demand clip recorder"
-    )
+    assert "BeginClip" in readme, "README must document the on-demand clip recorder"
     assert "clip complete " in casedef, (
         "CaseDef.StagedClip must emit the 'clip complete' completion line"
     )
-    assert "clip complete" in readme, (
-        "README's log contract must document the 'clip complete' line"
-    )
-    assert "StagedClip" in readme, (
-        "README's public surface must document CaseDef.StagedClip"
-    )
+    assert "clip complete" in readme, "README's log contract must document the 'clip complete' line"
+    assert "StagedClip" in readme, "README's public surface must document CaseDef.StagedClip"
     walk_body = method_body(
         casedef,
         r"public\s+static\s+CaseDef\s+WalkEntity\s*\([^)]*\)",
@@ -292,9 +284,7 @@ def main() -> int:
     assert "AttachCamera(ctx.Player)" in staged_body, (
         "CaseDef.Staged must restore the first-person camera after its hold"
     )
-    assert "render-probe" in readme, (
-        "README must document the WalkEntity renderer diagnostic line"
-    )
+    assert "render-probe" in readme, "README must document the WalkEntity renderer diagnostic line"
     clip_body = method_body(
         casedef,
         r"public\s+static\s+CaseDef\s+StagedClip\s*\([^)]*\)",
@@ -314,9 +304,9 @@ def main() -> int:
     )
 
     # Live path: non-deferred CaseDef (explicit Deferred = false, never true).
-    assert "Deferred = false" in live_body or "Deferred=false" in live_body.replace(
-        " ", ""
-    ), "CaseDef.Live must set Deferred = false"
+    assert "Deferred = false" in live_body or "Deferred=false" in live_body.replace(" ", ""), (
+        "CaseDef.Live must set Deferred = false"
+    )
     assert not re.search(r"Deferred\s*=\s*true", live_body), (
         "CaseDef.Live must not set Deferred = true"
     )
@@ -324,28 +314,20 @@ def main() -> int:
     assert "new CaseDef" in live_body
 
     # Deferred path: skip with reason.
-    assert re.search(r"Deferred\s*=\s*true", defer_body), (
-        "CaseDef.Defer must set Deferred = true"
-    )
+    assert re.search(r"Deferred\s*=\s*true", defer_body), "CaseDef.Defer must set Deferred = true"
     assert "DeferReason" in defer_body, "CaseDef.Defer must set DeferReason"
     assert "new CaseDef" in defer_body
     # Deferred cases do not require Act/Wait/Assert.
-    assert not re.search(r"\bAct\s*=", defer_body), (
-        "CaseDef.Defer should not assign Act"
-    )
+    assert not re.search(r"\bAct\s*=", defer_body), "CaseDef.Defer should not assign Act"
 
     # Built-in catalog shares the public Live path (thin wrapper, not a second oracle).
     cat_live = method_body(
         catalog,
         r"static\s+CaseDef\s+Live\s*\([^)]*\)",
     )
-    assert "CaseDef.Live(" in cat_live, (
-        "Catalog.Live must delegate to CaseDef.Live"
-    )
+    assert "CaseDef.Live(" in cat_live, "Catalog.Live must delegate to CaseDef.Live"
     # Catalog wrappers must not re-implement field assignment.
-    assert "new CaseDef" not in cat_live, (
-        "Catalog.Live must not construct CaseDef by hand"
-    )
+    assert "new CaseDef" not in cat_live, "Catalog.Live must not construct CaseDef by hand"
 
     # Helpers is one public static class split across partial-class files
     # (Helpers.Ui.cs, Helpers.World.cs, ...); assert against the joined text.
@@ -385,13 +367,11 @@ def main() -> int:
         "SetBlockRpc",
         "FreeBagSlots",
     ):
-        assert re.search(
-            rf"public\s+static\s+[^\n;{{}}]*\b{re.escape(name)}\s*\(", helpers
-        ), f"Helpers must expose a public static {name} for providers"
+        assert re.search(rf"public\s+static\s+[^\n;{{}}]*\b{re.escape(name)}\s*\(", helpers), (
+            f"Helpers must expose a public static {name} for providers"
+        )
 
-    probe = (ROOT / "Source" / "PlayTestMod" / "MiningProbe.cs").read_text(
-        encoding="utf-8"
-    )
+    probe = (ROOT / "Source" / "PlayTestMod" / "MiningProbe.cs").read_text(encoding="utf-8")
     assert "public sealed class MiningProbe" in probe
     assert "public sealed class MiningSpec" in probe
     assert "public sealed class MiningResult" in probe
@@ -449,7 +429,7 @@ def main() -> int:
     )
     assert m_res, "Catalog ExpandSuites must have residual case"
     res_snip = m_res.group(1)
-    adds = re.findall(r'AddUnique\s*\(\s*list\s*,([^)]+)\)', res_snip)
+    adds = re.findall(r"AddUnique\s*\(\s*list\s*,([^)]+)\)", res_snip)
     add_blob = " ".join(adds)
     assert '"mp"' in add_blob and '"soak"' in add_blob, (
         "residual client alias must expand to mp + soak"
@@ -497,9 +477,7 @@ def main() -> int:
 
     # Provider error-surface docs: exception behavior + diagnostics helper.
     for needle in ("CaseStartUnscaled", "Report.Info", "Provider error behavior"):
-        assert needle in readme, (
-            f"README must document provider surface detail: {needle}"
-        )
+        assert needle in readme, f"README must document provider surface detail: {needle}"
 
     print("OK external scenario-provider surface")
     print("OK public CaseDef.Live / CaseDef.Defer factories")

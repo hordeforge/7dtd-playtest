@@ -93,6 +93,7 @@ def _truncate_at_cluster(text: str, limit: int) -> str:
         head = head[: flags[-1]] + head[flags[-1] + 1 :]
     return head
 
+
 # Intent caps. The intent is the one author-supplied text this repository
 # hands the gateway, and the gateway puts it in the review prompt verbatim, so
 # an unbounded field is an unbounded prompt: cost, prompt-flooding, and an
@@ -172,9 +173,7 @@ def _string_list(data: dict[str, object], key: str, origin: str) -> tuple[str, .
             "pasted log, not a review concern"
         )
     return tuple(
-        _bounded(item.strip(), key, origin, MAX_INTENT_ITEM_CHARS)
-        for item in value
-        if item.strip()
+        _bounded(item.strip(), key, origin, MAX_INTENT_ITEM_CHARS) for item in value if item.strip()
     )
 
 
@@ -289,9 +288,7 @@ def _decode_json(raw: bytes, origin: str) -> object:
 # -- result -------------------------------------------------------------------
 
 
-def validate_result(
-    data: dict[str, object], origin: str = "gateway response"
-) -> dict[str, object]:
+def validate_result(data: dict[str, object], origin: str = "gateway response") -> dict[str, object]:
     """Normalize a review into the shared result shape (audio-review family).
 
     The canonical validator lives in the deadeye gateway; this is the offline
@@ -345,17 +342,13 @@ def validate_result(
                 # Both are popped unconditionally, so a half pair used to
                 # lose the moment with nothing to report: the key is gone
                 # before the unexpected-key check can name it.
-                problems.append(
-                    f"issue #{index + 1} names only one of start_frame/end_frame"
-                )
+                problems.append(f"issue #{index + 1} names only one of start_frame/end_frame")
                 continue
             start, end = entry.pop("start_seconds", None), entry.pop("end_seconds", None)
             if "at_seconds" not in entry and start is not None and end is not None:
                 entry["at_seconds"] = [start, end]
             elif (start is None) != (end is None):
-                problems.append(
-                    f"issue #{index + 1} names only one of start_seconds/end_seconds"
-                )
+                problems.append(f"issue #{index + 1} names only one of start_seconds/end_seconds")
                 continue
             unexpected = sorted(set(entry) - {"description", "at_seconds", "at_frame"})
             if unexpected:
@@ -488,7 +481,8 @@ def terminal_safe(text: str) -> str:
     verbose or hostile model cannot own the reader's screen.
     """
     flattened = "".join(
-        " " if character < " " or character == "\x7f" or "\x80" <= character <= "\x9f"
+        " "
+        if character < " " or character == "\x7f" or "\x80" <= character <= "\x9f"
         else character
         for character in text
     )
@@ -578,9 +572,7 @@ def run_review(
     if not clip.is_dir():
         raise ReviewError(f"no such clip directory: {clip}")
     if not deadeye_available():
-        raise ReviewError(
-            f"the {GATEWAY} gateway CLI is not on PATH. {GATEWAY_INSTALL_HINT}"
-        )
+        raise ReviewError(f"the {GATEWAY} gateway CLI is not on PATH. {GATEWAY_INSTALL_HINT}")
 
     if notify is not None:
         notify(f"gateway: {GATEWAY} (provider {provider})")
@@ -647,8 +639,7 @@ def run_review(
             # The decode error quotes the offending output, which is a fragment
             # of whatever the provider sent.
             raise ReviewError(
-                f"the {GATEWAY} gateway returned a non-JSON envelope: "
-                f"{terminal_safe(str(exc))}"
+                f"the {GATEWAY} gateway returned a non-JSON envelope: {terminal_safe(str(exc))}"
             ) from exc
         if not isinstance(envelope, dict) or envelope.get("kind") != "deadeye-review":
             raise ReviewError(
@@ -691,9 +682,7 @@ def run_review(
 def _write_evidence(output: Path, envelope: dict[str, object]) -> None:
     staging = output.with_name(f".{output.name}.partial")
     try:
-        staging.write_text(
-            json.dumps(envelope, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-        )
+        staging.write_text(json.dumps(envelope, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         staging.replace(output)
     except OSError as exc:
         # A staging file the same unwritable directory refuses to remove must
@@ -777,4 +766,3 @@ def bounded_timeout(timeout: float) -> float:
             "a deadline that never fires is how a review outlives its cost cap"
         )
     return timeout
-

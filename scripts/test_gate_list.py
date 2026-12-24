@@ -8,6 +8,7 @@ on a clean clone. Both are checked here, together with the CI steps that must
 stay the ones `make check` performs, and the make targets the workflows name
 (step or comment), which must exist in the Makefile.
 """
+
 from __future__ import annotations
 
 import ast

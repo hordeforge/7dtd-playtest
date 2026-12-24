@@ -79,10 +79,10 @@ def badge(pct: int, fill: str) -> str:
         f'<g clip-path="url(#r)"><rect width="{lw}" height="20" fill="#555"/>'
         f'<rect x="{lw}" width="{vw}" height="20" fill="{fill}"/>'
         f'<rect width="{w}" height="20" fill="url(#s)"/></g>\n'
-        "<g fill=\"#fff\" text-anchor=\"middle\""
+        '<g fill="#fff" text-anchor="middle"'
         ' font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">'
-        f"<text x={lw / 2!r} y=\"14\">coverage</text>"
-        f"<text x={(lw + vw / 2)!r} y=\"14\">{pct}%</text></g>\n"
+        f'<text x={lw / 2!r} y="14">coverage</text>'
+        f'<text x={(lw + vw / 2)!r} y="14">{pct}%</text></g>\n'
         "</svg>\n"
     )
 
@@ -91,10 +91,7 @@ def main(argv: list[str]) -> int:
     args = argv[1:]
     if args and args[0] in ("-h", "--help"):
         print(USAGE)
-        print(
-            "\nWrites the shields.io line-coverage badge SVG for the local"
-            " .coverage file."
-        )
+        print("\nWrites the shields.io line-coverage badge SVG for the local .coverage file.")
         print("Exit codes: 0 badge written, 1 no coverage data, 2 bad usage.")
         return 0
     if len(args) != 1:
@@ -104,8 +101,7 @@ def main(argv: list[str]) -> int:
         pct = percentage()
     except subprocess.TimeoutExpired:
         print(
-            f"coverage_badge: `coverage json` did not finish within "
-            f"{COVERAGE_JSON_TIMEOUT_SEC:g}s",
+            f"coverage_badge: `coverage json` did not finish within {COVERAGE_JSON_TIMEOUT_SEC:g}s",
             file=sys.stderr,
         )
         return 1

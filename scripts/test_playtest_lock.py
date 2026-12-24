@@ -197,7 +197,9 @@ def test_client_probe_is_scoped_to_one_prefix(tmp: Path) -> None:
 
     proc.mkdir(parents=True, exist_ok=True)
     _fake_process(
-        proc, "4242", "/usr/bin/wine64-preloader",
+        proc,
+        "4242",
+        "/usr/bin/wine64-preloader",
         "wine64-preloader\0Z:\\game\\7DaysToDie.exe\0",
     )
     (proc / "4242" / "environ").write_text(
@@ -447,9 +449,7 @@ def test_wait_until_can_start(tmp: Path) -> None:
         sleeps.append(dt)
 
     _assert(
-        pl.wait_until_can_start(
-            waiter, path=lock, live_probe=lambda: False, sleeper=sleeper
-        ),
+        pl.wait_until_can_start(waiter, path=lock, live_probe=lambda: False, sleeper=sleeper),
         "free lock is immediately startable",
     )
     _assert(sleeps == [], "no wait when already free")
@@ -468,9 +468,7 @@ def test_wait_until_can_start(tmp: Path) -> None:
         "stale missing-heartbeat + no runtime can start",
     )
     _assert(
-        pl.wait_until_can_start(
-            waiter, path=lock, live_probe=lambda: False, sleeper=sleeper
-        ),
+        pl.wait_until_can_start(waiter, path=lock, live_probe=lambda: False, sleeper=sleeper),
         "wait returns immediately on stale missing-heartbeat",
     )
 
@@ -491,15 +489,12 @@ def test_wait_until_can_start(tmp: Path) -> None:
         "future-dated stale claim is reclaimable with no runtime",
     )
     _assert(
-        not pl.can_start(
-            waiter, path=future, live_probe=lambda: True, max_age_sec=60
-        ),
+        not pl.can_start(waiter, path=future, live_probe=lambda: True, max_age_sec=60),
         "future-dated stale claim still blocked by a live runtime",
     )
     # A heartbeat written a second ago by the same clock is fresh.
     lock.write_text(
-        f"running=yes\nsession={owner}\n"
-        f"heartbeat={pl.format_utc(time.time() - 1)}\n",
+        f"running=yes\nsession={owner}\nheartbeat={pl.format_utc(time.time() - 1)}\n",
         encoding="utf-8",
     )
     _assert(
@@ -622,8 +617,7 @@ def test_playtest_run_wiring() -> None:
     clean_in_main = src.find("clean_processes(", main_i)
     _assert(
         0 <= acq_in_main < clean_in_main,
-        f"acquire (pos {acq_in_main}) must precede clean_processes "
-        f"(pos {clean_in_main}) in main",
+        f"acquire (pos {acq_in_main}) must precede clean_processes (pos {clean_in_main}) in main",
     )
     finally_i = src.rfind("finally:")
     rel_i = src.find("playtest_lock.release", finally_i if finally_i >= 0 else 0)
@@ -636,8 +630,7 @@ def test_playtest_run_wiring() -> None:
     hb_stop_i = src.find("lock_heartbeat.stop()", finally_i)
     _assert(
         0 <= disarm_i < hb_stop_i,
-        f"finally must disarm signals (at {disarm_i}) before teardown "
-        f"(stop at {hb_stop_i})",
+        f"finally must disarm signals (at {disarm_i}) before teardown (stop at {hb_stop_i})",
     )
     # Foreign refuse must not pkill: process teardown is gated on lock_held
     fin_body = src[finally_i : rel_i + 80]
@@ -662,9 +655,7 @@ def test_heartbeat_thread_stop_before_start(tmp: Path) -> None:
     lock release in playtest_run's finally.
     """
     lock = tmp / "playtest_running"
-    th = pl.HeartbeatThread(
-        "owner-20260810-000000-aaaaaaaaaaaa", path=lock, interval_sec=3600
-    )
+    th = pl.HeartbeatThread("owner-20260810-000000-aaaaaaaaaaaa", path=lock, interval_sec=3600)
     th.stop()
     th.stop()  # idempotent
     _assert(not lock.is_file(), "no tick ran, so no lock file")
@@ -892,9 +883,7 @@ def test_non_utf8_lock_bytes_survive_read(tmp: Path) -> None:
     now = pl.format_utc(time.time())
     # 0xE9 is 'é' in latin-1 and invalid as any UTF-8 byte position.
     lock.write_bytes(
-        f"running=yes\nsession=caf\xe9-holder\nacquired={now}\nheartbeat={now}\n".encode(
-            "latin-1"
-        )
+        f"running=yes\nsession=caf\xe9-holder\nacquired={now}\nheartbeat={now}\n".encode("latin-1")
     )
     state = pl.read_lock(lock)
     _assert(state.running is True, "intact running=yes still parses")
@@ -915,7 +904,6 @@ def test_non_utf8_lock_bytes_survive_read(tmp: Path) -> None:
     _assert(pl.read_lock(lock).running is True, "refused release left record alone")
 
 
-
 def test_session_field_injection_refused(tmp: Path) -> None:
     """A session id must never be able to forge lock-file fields.
 
@@ -925,12 +913,12 @@ def test_session_field_injection_refused(tmp: Path) -> None:
     """
     lock = tmp / "playtest_running"
     bad = [
-        "sess\nrunning=no",       # field injection
-        "sess=other",             # key spoofing
-        "#sess",                  # comment/leading-hash
+        "sess\nrunning=no",  # field injection
+        "sess=other",  # key spoofing
+        "#sess",  # comment/leading-hash
         "sess with space",
         "sess\x00nul",
-        "s" * 129,                # over length
+        "s" * 129,  # over length
     ]
     for sid in bad:
         try:
@@ -996,9 +984,7 @@ def main() -> int:
             ),
             (
                 "heartbeat_thread_ticks_until_stopped",
-                lambda: test_heartbeat_thread_ticks_until_stopped(
-                    tmp / "hbticks"
-                ),
+                lambda: test_heartbeat_thread_ticks_until_stopped(tmp / "hbticks"),
             ),
             (
                 "session_field_injection_refused",

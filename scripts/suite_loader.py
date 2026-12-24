@@ -196,9 +196,7 @@ HOST_KEYS = frozenset({"fixtures", "loadgen"})
 CASE_KEYS = frozenset({"id", "kind", "ref", "tags", "barriers"})
 
 
-def _reject_unknown(
-    obj: dict[str, Any], known: frozenset[str], *, path: str
-) -> None:
+def _reject_unknown(obj: dict[str, Any], known: frozenset[str], *, path: str) -> None:
     unknown = sorted(k for k in obj if k not in known)
     if unknown:
         raise SuiteLoadError(
@@ -283,9 +281,7 @@ def parse_suite_dict(data: dict[str, Any], *, source: Path | None = None) -> Sui
         )
     backend = _optional_str(data, "backend", "stock", path=path).lower()
     if backend not in ALLOWED_BACKENDS:
-        raise SuiteLoadError(
-            f"{path}: backend {backend!r} not in {', '.join(ALLOWED_BACKENDS)}"
-        )
+        raise SuiteLoadError(f"{path}: backend {backend!r} not in {', '.join(ALLOWED_BACKENDS)}")
     readonly = _optional_bool(data, "readonly", False, path=path)
     if readonly and provision != "attach":
         raise SuiteLoadError(
@@ -296,8 +292,7 @@ def parse_suite_dict(data: dict[str, Any], *, source: Path | None = None) -> Sui
     fresh = _optional_bool(data, "fresh", provision == "managed", path=path)
     if provision == "managed" and not fresh:
         raise SuiteLoadError(
-            f"{path}: a managed run always starts on a fresh save (hard rule); "
-            "fresh must be true"
+            f"{path}: a managed run always starts on a fresh save (hard rule); fresh must be true"
         )
     if provision == "attach" and fresh:
         raise SuiteLoadError(
@@ -307,9 +302,7 @@ def parse_suite_dict(data: dict[str, Any], *, source: Path | None = None) -> Sui
 
     server = _server_map(data, path=path)
     managed = provision == "managed"
-    mods = _string_list(
-        data, "mods", default=DEFAULT_MODS if managed else (), path=path
-    )
+    mods = _string_list(data, "mods", default=DEFAULT_MODS if managed else (), path=path)
     server_mods = _string_list(
         data, "server_mods", default=DEFAULT_SERVER_MODS if managed else (), path=path
     )
@@ -350,9 +343,7 @@ def parse_suite_dict(data: dict[str, Any], *, source: Path | None = None) -> Sui
         seen.add(cid)
         kind = _require_str(row, "kind", path=cpath).lower()
         if kind not in ALLOWED_KINDS:
-            raise SuiteLoadError(
-                f"{cpath}: kind {kind!r} not in {', '.join(ALLOWED_KINDS)}"
-            )
+            raise SuiteLoadError(f"{cpath}: kind {kind!r} not in {', '.join(ALLOWED_KINDS)}")
         cases.append(
             SuiteCase(
                 id=cid,
@@ -443,9 +434,7 @@ def load_external_suite(path: Path) -> SuiteDoc:
     return doc
 
 
-def resolve_mods(
-    doc: SuiteDoc, *, workspace: Path, repo: Path, side: str = "client"
-) -> list[Path]:
+def resolve_mods(doc: SuiteDoc, *, workspace: Path, repo: Path, side: str = "client") -> list[Path]:
     """Resolve one side's mod names to built modlet directories.
 
     A known short name resolves to the sibling repo's ``dist/`` output; every
@@ -459,7 +448,7 @@ def resolve_mods(
     }
     base = doc.source.parent if doc.source is not None else workspace
     out: list[Path] = []
-    for name in (doc.mods if side == "client" else doc.server_mods):
+    for name in doc.mods if side == "client" else doc.server_mods:
         if name in known:
             out.append(known[name])
             continue

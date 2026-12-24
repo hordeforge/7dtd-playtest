@@ -39,6 +39,7 @@ def gated_files() -> list[str]:
         if not path.name.startswith("test_")
     )
 
+
 NESTED_SCOPES = (
     ast.FunctionDef,
     ast.AsyncFunctionDef,

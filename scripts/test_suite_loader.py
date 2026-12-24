@@ -11,6 +11,7 @@ drives the loader: every hostile document either fails closed with a
 SuiteLoadError or, when accepted, holds the cross-field invariants and survives
 the file -> SuiteDoc -> run-report JSON -> SuiteDoc round trip.
 """
+
 from __future__ import annotations
 
 import json
@@ -139,9 +140,7 @@ def test_reject_unknown_fields() -> None:
     wiped the world it was meant to attach read-only to."""
     expect_error({**MANAGED, "provison": "attach"}, "unknown field(s) 'provison'")
     expect_error({**MANAGED, "read_only": True}, "unknown field(s) 'read_only'")
-    expect_error(
-        {**MANAGED, "host": {"fixture": True}}, "unknown field(s) 'fixture'"
-    )
+    expect_error({**MANAGED, "host": {"fixture": True}}, "unknown field(s) 'fixture'")
     expect_error(
         {
             **MANAGED,
@@ -266,9 +265,9 @@ def test_resolve_mods_short_names_and_paths() -> None:
         server = write(tmp, {**MANAGED, "mods": [], "server_mods": ["playtest"]}, "s2.json")
         sdoc = sl.load_suite_file(server)
         assert sl.resolve_mods(sdoc, workspace=Path("/ws"), repo=Path("/repo")) == []
-        assert sl.resolve_mods(
-            sdoc, workspace=Path("/ws"), repo=Path("/repo"), side="server"
-        ) == [Path("/repo/dist/7dtd-playtest")]
+        assert sl.resolve_mods(sdoc, workspace=Path("/ws"), repo=Path("/repo"), side="server") == [
+            Path("/repo/dist/7dtd-playtest")
+        ]
 
 
 def test_suite_to_report_shape() -> None:
@@ -276,8 +275,15 @@ def test_suite_to_report_shape() -> None:
     assert doc is not None
     report = sl.suite_to_report(doc)
     for key in (
-        "id", "provision", "backend", "readonly", "fresh", "mods", "server_mods",
-        "server", "cases",
+        "id",
+        "provision",
+        "backend",
+        "readonly",
+        "fresh",
+        "mods",
+        "server_mods",
+        "server",
+        "cases",
     ):
         assert key in report, key
     server = report["server"]
@@ -293,9 +299,7 @@ def test_suite_to_report_shape() -> None:
     reloaded = sl.parse_suite_dict(json.loads(json.dumps(report)), source=doc.source)
     assert reloaded == doc
     assert "source" not in report
-    schema = json.loads(
-        (ROOT / "schema" / "suite.schema.json").read_text(encoding="utf-8")
-    )
+    schema = json.loads((ROOT / "schema" / "suite.schema.json").read_text(encoding="utf-8"))
     for key in report:
         assert key in schema["properties"], f"report key {key!r} is not in the schema"
 
@@ -334,9 +338,7 @@ def test_published_schema_matches_the_loader() -> None:
     assert props["server_mods"]["default"] == list(sl.DEFAULT_SERVER_MODS)
     # The admin-plane names the schema refuses must be the loader's, or an
     # external author is told a suite may declare what the loader rejects.
-    assert props["server"]["propertyNames"]["not"]["enum"] == list(
-        sl.ORCHESTRATOR_TELNET_KEYS
-    )
+    assert props["server"]["propertyNames"]["not"]["enum"] == list(sl.ORCHESTRATOR_TELNET_KEYS)
     # The defaults the schema states must be the ones an omitted field gets.
     managed = sl.parse_suite_dict(MANAGED)
     assert managed.mods == tuple(props["mods"]["default"])
@@ -435,7 +437,7 @@ _FUZZ_RAW = [
     "42",
     '"a string"',
     "\x00\x00\xff\xfe binary-ish",
-    "﻿{\"id\": \"x\"}",
+    '﻿{"id": "x"}',
     '{"id": "x", "cases": [',
     "{" + '"a": {' * 200 + "}" * 200,
     "ünïcödé 🧟 é́ not json at all",

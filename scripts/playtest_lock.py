@@ -259,7 +259,6 @@ class LockState:
         return max(0.0, now - ep)
 
 
-
 def default_lock_path(instance: str | None = None) -> Path:
     """Lock file for the client this run drives.
 
@@ -317,9 +316,7 @@ def _stale_sec_from_environ() -> float:
 
 
 def _heartbeat_interval_from_environ() -> float:
-    return _seconds_from_environ(
-        "PLAYTEST_LOCK_HEARTBEAT_SEC", DEFAULT_HEARTBEAT_INTERVAL_SEC
-    )
+    return _seconds_from_environ("PLAYTEST_LOCK_HEARTBEAT_SEC", DEFAULT_HEARTBEAT_INTERVAL_SEC)
 
 
 def flock_path_for(lock_path: Path) -> Path:
@@ -341,10 +338,7 @@ def utc_now_iso(env: LockEnv | None = None) -> str:
 
 def format_utc(epoch: float) -> str:
     return (
-        datetime.fromtimestamp(epoch, UTC)
-        .replace(microsecond=0)
-        .isoformat()
-        .replace("+00:00", "Z")
+        datetime.fromtimestamp(epoch, UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     )
 
 
@@ -457,12 +451,7 @@ def write_lock(
         now = utc_now_iso(e)
         acq = acquired or now
         hb = heartbeat or now
-        body = (
-            f"running=yes\n"
-            f"session={session}\n"
-            f"acquired={acq}\n"
-            f"heartbeat={hb}\n"
-        )
+        body = f"running=yes\nsession={session}\nacquired={acq}\nheartbeat={hb}\n"
     else:
         body = "running=no\n"
     tmp = path.with_name(f".{path.name}.tmp.{e.pid()}.{e.token_hex(4)}")
@@ -535,19 +524,12 @@ def _process_cmdline(pid_dir: Path) -> str:
         return ""
 
 
-def _any_executable_running(
-    names: tuple[str, ...], *, proc_root: Path = PROC_ROOT
-) -> bool:
+def _any_executable_running(names: tuple[str, ...], *, proc_root: Path = PROC_ROOT) -> bool:
     wanted = set(names)
-    return any(
-        _process_executable_name(pid_dir) in wanted
-        for pid_dir in _runtime_pids(proc_root)
-    )
+    return any(_process_executable_name(pid_dir) in wanted for pid_dir in _runtime_pids(proc_root))
 
 
-def _any_preloader_running_game(
-    *, proc_root: Path = PROC_ROOT
-) -> bool:
+def _any_preloader_running_game(*, proc_root: Path = PROC_ROOT) -> bool:
     """True for a Wine game process, not a shell that merely cites its path."""
     for pid_dir in _runtime_pids(proc_root):
         if _process_executable_name(pid_dir) not in WINE_PRELOADERS:
@@ -693,9 +675,7 @@ def wait_until_can_start(
     # countdown cannot be moved by the clock it is measuring.
     remaining = float(timeout_sec)
     while True:
-        if can_start(
-            session, path=path, live_probe=live_probe, env=e
-        ):
+        if can_start(session, path=path, live_probe=live_probe, env=e):
             return True
         if remaining <= 0:
             return False
@@ -754,11 +734,15 @@ def acquire(
         # Free lock but the probe already sees a busy runtime: refuse unless
         # the file also carries a stale foreign claim, which the block above
         # already rejected as stale_but_live.
-        if live and not (state.running and state.session == session) and not (
-            state.running
-            and state.session
-            and state.session != session
-            and is_stale(state, max_age_sec=max_age_sec, env=e)
+        if (
+            live
+            and not (state.running and state.session == session)
+            and not (
+                state.running
+                and state.session
+                and state.session != session
+                and is_stale(state, max_age_sec=max_age_sec, env=e)
+            )
         ):
             raise PlaytestLockError(
                 f"live playtest runtime (DaysToDie client and/or dedicated/"
@@ -771,9 +755,7 @@ def acquire(
         now = utc_now_iso(e)
         # Preserve original acquired time on re-entrant refresh by same session.
         acq = (
-            state.acquired
-            if state.running and state.session == session and state.acquired
-            else now
+            state.acquired if state.running and state.session == session and state.acquired else now
         )
         write_lock(
             path,
@@ -858,8 +840,7 @@ def release(
         state = read_lock(path, env=e)
         if state.running and state.session and state.session != session:
             raise PlaytestLockError(
-                f"playtest lock owned by session={state.session}; not releasing "
-                f"(file {path})",
+                f"playtest lock owned by session={state.session}; not releasing (file {path})",
                 held_by=state.session,
                 reason="foreign_holder",
             )
@@ -899,9 +880,7 @@ class HeartbeatLoop:
         self.env = env
         e = _env(env)
         self.path = _lock_path(path, env)
-        self.interval_sec = (
-            e.heartbeat_interval_sec() if interval_sec is None else interval_sec
-        )
+        self.interval_sec = e.heartbeat_interval_sec() if interval_sec is None else interval_sec
         self.on_error = on_error
         self._mu = threading.RLock()
         self.last_touch: float | None = None
@@ -1012,9 +991,7 @@ def _cli_seconds(opt: str, raw: str, *, minimum: float) -> float | None:
         sys.stderr.write(opt + " requires a number, got " + raw + "\n")
         return None
     if not math.isfinite(val) or val < minimum:
-        sys.stderr.write(
-            f"{opt} must be a finite number >= {minimum:g}, got {raw}\n"
-        )
+        sys.stderr.write(f"{opt} must be a finite number >= {minimum:g}, got {raw}\n")
         return None
     return val
 
@@ -1110,9 +1087,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stderr.write(usage)
         return 2
     sid = new_session_id("waiter")
-    ok = wait_until_can_start(
-        sid, path=path, timeout_sec=timeout_sec, interval_sec=interval_sec
-    )
+    ok = wait_until_can_start(sid, path=path, timeout_sec=timeout_sec, interval_sec=interval_sec)
     return 0 if ok else 1
 
 

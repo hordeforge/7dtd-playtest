@@ -38,9 +38,11 @@ ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "Source" / "PlayTestMod" / "Helpers.Ui.cs"
 
 # Windows device names, as the sanitizer must know them.
-RESERVED = ["con", "prn", "aux", "nul"] + [f"com{i}" for i in range(1, 10)] + [
-    f"lpt{i}" for i in range(1, 10)
-]
+RESERVED = (
+    ["con", "prn", "aux", "nul"]
+    + [f"com{i}" for i in range(1, 10)]
+    + [f"lpt{i}" for i in range(1, 10)]
+)
 
 
 def _list_body(src: str, field: str) -> str:
@@ -70,8 +72,7 @@ def test_sanitizer_refuses_device_names_and_empty() -> None:
         r"static string AssetName\(string name\)",
     )
     assert "ToLowerInvariant" in body, (
-        "AssetName must compare case-insensitively: Windows device names "
-        "match any casing"
+        "AssetName must compare case-insensitively: Windows device names match any casing"
     )
     assert "ReservedDeviceNames" in body, "AssetName never consults ReservedDeviceNames"
     assert '"_" +' in body, (
@@ -136,8 +137,7 @@ def test_paths_are_built_by_the_path_api() -> None:
         line = src.count("\n", 0, match.start()) + 1
         hardcoded.append(f"line {line}: string concatenation with a separator")
     assert not hardcoded, (
-        "a path built with a hardcoded separator instead of Path.Combine "
-        f"segments: {hardcoded}"
+        f"a path built with a hardcoded separator instead of Path.Combine segments: {hardcoded}"
     )
     print("OK Helpers.Ui.cs builds every path from Path.Combine segments")
 

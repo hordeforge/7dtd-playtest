@@ -14,6 +14,7 @@ naming neither a public mod type nor `NON_MOD_TYPES` fails the gate, so a
 snippet that calls into a type that was renamed away is caught instead of
 being skipped as "not ours".
 """
+
 from __future__ import annotations
 
 import re
@@ -144,8 +145,7 @@ def check_snippets(snippets: list[tuple[str, str]], types: dict[str, str]) -> No
                 if not named:
                     continue
                 assert named.group(1) in params, (
-                    f"{origin}: {type_name}.{member} has no parameter "
-                    f"'{named.group(1)}'"
+                    f"{origin}: {type_name}.{member} has no parameter '{named.group(1)}'"
                 )
 
 
@@ -160,8 +160,7 @@ def check_object_initializers(snippets: list[tuple[str, str]], types: dict[str, 
             declared = members(types[type_name])
             for field in re.findall(r"(?:^|[{;\n])\s*(\w+)\s*=", body):
                 assert field in declared, (
-                    f"{origin}: {type_name} has no public field '{field}' set by "
-                    f"this initializer"
+                    f"{origin}: {type_name} has no public field '{field}' set by this initializer"
                 )
 
 
