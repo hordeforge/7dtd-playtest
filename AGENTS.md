@@ -439,7 +439,7 @@ README "Visual confirmation" has the `RegisterStaged` sample.
 `GATES` list on every push (CI: `.github/workflows/ci.yml`). The analysis gates
 come first and are blocking:
 
-0. ruff over `scripts/`, shellcheck over the bash helpers and yamllint over
+0. ruff (rules and formatting) over `scripts/`, shellcheck over the bash helpers and yamllint over
    the shipped workflow YAML (`.github/`, config in `.yamllint.yml`), all
    three under `make lint` with `[tool.ruff]` in pyproject.toml, plus ty
    over `scripts/` (`make typecheck`, `[tool.ty.src]`); ruff and ty are

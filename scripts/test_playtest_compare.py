@@ -573,9 +573,9 @@ _HOSTILE_SCALARS: tuple[object, ...] = (
     {"k": "v"},
     "a|b\nc`d",
     "\x00\x1f\x7f\x9f",
-    "‮rtl‭",
+    "\u202ertl\u202d",
     "\U0001f600",
-    "-",  # noqa: PLE2502
+    "-",
 )
 
 
